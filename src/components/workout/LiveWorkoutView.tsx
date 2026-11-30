@@ -18,6 +18,7 @@ import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
 import { ReportPDFModal } from '../reports/ReportPDFModal';
 import { StudentAvatar } from '../common/StudentAvatar';
 import { normalizeWorkoutRoutine } from '../../db/indexedDB';
+import { useActiveWorkoutClock } from '../../hooks/useActiveWorkoutClock';
 
 interface LiveWorkoutViewProps {
   onFinishWorkout?: () => void;
@@ -28,7 +29,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
   onExit
 }) => {
   const { 
-    activeWorkouts, 
+    activeWorkouts: storedActiveWorkouts, 
     students, 
     routines, 
     sessions,
@@ -36,6 +37,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
     startWorkout, 
     trainerProfile 
   } = useApp();
+  const activeWorkouts = useActiveWorkoutClock(storedActiveWorkouts);
 
   // Tab index for mobile/compact dual mode (0 or 1)
   const [selectedWorkoutIndex, setSelectedWorkoutIndex] = useState<number>(0);
