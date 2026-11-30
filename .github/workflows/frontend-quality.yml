@@ -1,0 +1,66 @@
+name: Frontend quality gates
+
+on:
+  push:
+    branches:
+      - "refactor/frontend-performance-2026-11"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: TypeScript, build and regression checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # npm ci intentionally validates that package.json and package-lock.json
+      # describe the same dependency tree. Do not silently rewrite the lockfile.
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: TypeScript validation
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Existing Stage 2 regression suite
+        run: npm run test:stage2
+
+      - name: Record production bundle sizes
+        if: success()
+        shell: bash
+        run: |
+          echo "## Build output sizes" >> "$GITHUB_STEP_SUMMARY"
+          find dist -type f -printf '%s %p\n' | sort -nr | awk '
+            BEGIN { print "| Bytes | File |"; print "|---:|---|" }
+            { printf "| %s | %s |\n", $1, $2 }
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve build artifact for review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfivepro-frontend-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
