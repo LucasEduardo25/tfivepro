@@ -99,6 +99,7 @@ import {
   fetchLiveWorkoutsFromSupabaseStrict
 } from '../services/liveWorkoutSupabaseService';
 import { resolveAuthoritativeActiveWorkouts } from '../services/liveWorkoutAuthorityService';
+import { calculateElapsedSeconds, calculateRestRemainingSeconds } from '../services/liveWorkoutTimerService';
 import {
   SyncStatus,
   SyncDiagnostic,
@@ -646,7 +647,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [hasLiveWorkout]);
 
-  // Master Timer Loop for active workouts (Runs every 1s updating elapsed & rest timers)
+  // Display clock: update in-memory values only. Timestamp-based state is persisted
+  // by meaningful actions (start, pause/resume, rest controls, set changes), not every second.
+  // Recovery recalculates elapsed/rest time from startedAtTimestamp/restTargetTimestamp.
   useEffect(() => {
     if (activeWorkouts.length === 0) return;
 
@@ -655,48 +658,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setActiveWorkouts(prevList => {
         let hasChanges = false;
         const updatedList = prevList.map(w => {
-          let needsUpdate = false;
           let newElapsed = w.elapsedSeconds;
           let newRestSeconds = w.restTimerSeconds;
           let newIsRestActive = w.isRestActive;
 
-          // Update elapsed if not paused
           if (!w.isPaused && w.startedAtTimestamp) {
-            const calculated = Math.max(0, Math.floor((now - w.startedAtTimestamp - (w.totalPausedMs || 0)) / 1000));
-            if (calculated !== w.elapsedSeconds) {
-              newElapsed = calculated;
-              needsUpdate = true;
-            }
+            newElapsed = calculateElapsedSeconds({
+              startedAtTimestamp: w.startedAtTimestamp,
+              now,
+              totalPausedMs: w.totalPausedMs,
+              fallbackSeconds: w.elapsedSeconds,
+            });
           }
 
-          // Update rest timer
           if (w.isRestActive && w.restTargetTimestamp) {
-            const remaining = Math.ceil((w.restTargetTimestamp - now) / 1000);
-            if (remaining > 0) {
-              if (remaining !== w.restTimerSeconds) {
-                newRestSeconds = remaining;
-                needsUpdate = true;
-              }
-            } else {
-              newRestSeconds = 0;
+            newRestSeconds = calculateRestRemainingSeconds(w.restTargetTimestamp, now);
+            if (newRestSeconds === 0) {
               newIsRestActive = false;
-              needsUpdate = true;
               soundEffects.playRestFinished();
             }
           }
 
-          if (needsUpdate) {
-            hasChanges = true;
-            const updated = {
-              ...w,
-              elapsedSeconds: newElapsed,
-              restTimerSeconds: newRestSeconds,
-              isRestActive: newIsRestActive
-            };
-            saveActiveWorkoutState(updated).catch(() => {});
-            return updated;
+          if (
+            newElapsed === w.elapsedSeconds &&
+            newRestSeconds === w.restTimerSeconds &&
+            newIsRestActive === w.isRestActive
+          ) {
+            return w;
           }
-          return w;
+
+          hasChanges = true;
+          return {
+            ...w,
+            elapsedSeconds: newElapsed,
+            restTimerSeconds: newRestSeconds,
+            isRestActive: newIsRestActive,
+          };
         });
 
         return hasChanges ? updatedList : prevList;
@@ -1121,7 +1118,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       routineSnapshot: targetWorkout.routineSnapshot || targetWorkout.session.routineSnapshot,
       workoutSnapshot: targetWorkout.workoutSnapshot || targetWorkout.session.workoutSnapshot,
       endTime: new Date().toISOString(),
-      durationSeconds: targetWorkout.elapsedSeconds,
+      durationSeconds: calculateElapsedSeconds({
+        startedAtTimestamp: targetWorkout.startedAtTimestamp,
+        now: Date.now(),
+        totalPausedMs: targetWorkout.totalPausedMs,
+        isPaused: targetWorkout.isPaused,
+        pausedAtTimestamp: targetWorkout.pausedAtTimestamp,
+        fallbackSeconds: targetWorkout.elapsedSeconds,
+      }),
       status: 'completed',
       updatedAt: new Date().toISOString()
     };
