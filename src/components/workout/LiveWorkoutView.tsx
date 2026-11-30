@@ -106,7 +106,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
   const currentFocusedIndex = Math.min(selectedWorkoutIndex, activeWorkouts.length - 1);
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="tfive-live-workout space-y-4 pb-16">
       
       {/* Top Dual Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121212] border border-[#27272A] p-3 sm:p-4 rounded-2xl">
