@@ -429,6 +429,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loadedPhotos,
         loadedExercises,
         loadedRoutines,
+        loadedWorkoutTemplates,
         loadedSessions,
         loadedAssessments,
         loadedSchedule,
@@ -446,6 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         getStudentPhotoRepository().getAll(),
         getExerciseRepository().getAll(),
         getRoutineRepository().getAll(),
+        getWorkoutTemplateRepository().getAll(),
         getSessionRepository().getAll(),
         getAssessmentRepository().getAll(),
         getScheduleRepository().getAppointments(),
@@ -505,6 +507,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setExercises(availableExercises);
       setRoutines(loadedRoutines || []);
+      setWorkoutTemplates(loadedWorkoutTemplates || []);
       setSessions(loadedSessions || []);
       setAssessments(loadedAssessments || []);
       setSchedule(loadedSchedule || []);
@@ -589,6 +592,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPhotos(loadedPhotos || []);
       setExercises(loadedExercises || []);
       setRoutines(loadedRoutines || []);
+      setWorkoutTemplates(loadedWorkoutTemplates || []);
       setSessions(loadedSessions || []);
       setAssessments(loadedAssessments || []);
       setSchedule(loadedSchedule || []);
