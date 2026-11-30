@@ -441,7 +441,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
   }, [proposals, student.id, student.name, student.uuid, student.legacyId, students]);
 
   return (
-    <div className="space-y-6">
+    <div className="tfive-student-profile space-y-6">
       {/* Cabeçalho compacto do perfil */}
       <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
