@@ -99,7 +99,8 @@ import {
   fetchLiveWorkoutsFromSupabaseStrict
 } from '../services/liveWorkoutSupabaseService';
 import { resolveAuthoritativeActiveWorkouts } from '../services/liveWorkoutAuthorityService';
-import { calculateElapsedSeconds } from '../services/liveWorkoutTimerService';
+import { soundEffects } from '../utils/audio';
+import { calculateElapsedSeconds, calculateRestRemainingSeconds } from '../services/liveWorkoutTimerService';
 import {
   SyncStatus,
   SyncDiagnostic,
@@ -645,6 +646,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (lock) lock.release().catch(() => {});
     };
   }, [hasLiveWorkout]);
+ 
+  // Schedule rest-completion audio without updating global React state every second.
+  // Re-schedules only when a meaningful workout state transition changes the target.
+  useEffect(() => {
+    const timeoutIds = activeWorkouts
+      .filter(w => w.isRestActive && w.restTargetTimestamp)
+      .map(workout => {
+        const targetTimestamp = workout.restTargetTimestamp as number;
+        const delay = Math.max(0, targetTimestamp - Date.now());
+
+        return window.setTimeout(() => {
+          const current = activeWorkoutsRef.current.find(
+            item => item.sessionId === workout.sessionId
+          );
+          if (
+            current?.isRestActive &&
+            current.restTargetTimestamp === targetTimestamp &&
+            Date.now() >= targetTimestamp
+          ) {
+            soundEffects.playRestFinished();
+          }
+        }, delay);
+      });
+
+    return () => timeoutIds.forEach(timeoutId => window.clearTimeout(timeoutId));
+  }, [activeWorkouts]);
+
 
 
   // Start live workout (Single or Dual Mode)
@@ -1153,7 +1181,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addRestSeconds = (sessionId: string, additionalSeconds: number) => {
     const now = Date.now();
     updateActiveWorkout(sessionId, prev => {
-      const currentRemaining = prev.restTimerSeconds || 0;
+      const currentRemaining = prev.isRestActive && prev.restTargetTimestamp
+        ? calculateRestRemainingSeconds(prev.restTargetTimestamp, now)
+        : 0;
       const newRemaining = currentRemaining + additionalSeconds;
       return {
         ...prev,
