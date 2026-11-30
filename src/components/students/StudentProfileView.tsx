@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import { 
   TrendingDown, TrendingUp, Camera, Activity, Eye, Printer, Share2, Layers, Trash2, Scale, Plus, X, Play, BookmarkPlus, Copy, Archive, Edit, RotateCcw, Dumbbell, Sparkles, FileText 
 } from 'lucide-react';
@@ -16,7 +16,7 @@ import { RoutinePDFModal } from '../routines/RoutinePDFModal';
 import { PhysicalAssessmentPDFModal } from '../assessments/PhysicalAssessmentPDFModal';
 import { AssessmentStudentPresentationModal } from '../assessments/AssessmentStudentPresentationModal';
 import { AssessmentStoryModal } from '../assessments/AssessmentStoryModal';
-import { ReportPDFModal } from '../reports/ReportPDFModal';
+const ReportPDFModal = lazy(() => import('../reports/ReportPDFModal').then(m => ({ default: m.ReportPDFModal })));
 
 
 import { ImportAssessmentPhotoModal } from '../assessments/ImportAssessmentPhotoModal';
@@ -2387,14 +2387,16 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
 
       {/* PDF Report Generation Modal */}
       {showReportModal && (
-        <ReportPDFModal
-          student={student}
-          routines={studentRoutines}
-          sessions={studentSessions}
-          assessments={studentAssessments}
-          trainerProfile={trainerProfile}
-          onClose={() => setShowReportModal(false)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando relatório...</div>}>
+          <ReportPDFModal
+            student={student}
+            routines={studentRoutines}
+            sessions={studentSessions}
+            assessments={studentAssessments}
+            trainerProfile={trainerProfile}
+            onClose={() => setShowReportModal(false)}
+          />
+        </Suspense>
       )}
 
       {/* Workout Story Generator Modal */}
