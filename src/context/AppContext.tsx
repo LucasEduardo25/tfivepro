@@ -99,7 +99,7 @@ import {
   fetchLiveWorkoutsFromSupabaseStrict
 } from '../services/liveWorkoutSupabaseService';
 import { resolveAuthoritativeActiveWorkouts } from '../services/liveWorkoutAuthorityService';
-import { calculateElapsedSeconds, calculateRestRemainingSeconds } from '../services/liveWorkoutTimerService';
+import { calculateElapsedSeconds } from '../services/liveWorkoutTimerService';
 import {
   SyncStatus,
   SyncDiagnostic,
@@ -111,7 +111,6 @@ import {
   calculateEstimated1RM 
 } from '../utils/calculations';
 import { resolveProposalIdentifiers } from '../utils/proposalCalculations';
-import { soundEffects } from '../utils/audio';
 import { 
   materializeAppointmentsFromRecurrence, 
   parseISODate, 
@@ -647,61 +646,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [hasLiveWorkout]);
 
-  // Display clock: update in-memory values only. Timestamp-based state is persisted
-  // by meaningful actions (start, pause/resume, rest controls, set changes), not every second.
-  // Recovery recalculates elapsed/rest time from startedAtTimestamp/restTargetTimestamp.
-  useEffect(() => {
-    if (activeWorkouts.length === 0) return;
-
-    const interval = setInterval(() => {
-      const now = Date.now();
-      setActiveWorkouts(prevList => {
-        let hasChanges = false;
-        const updatedList = prevList.map(w => {
-          let newElapsed = w.elapsedSeconds;
-          let newRestSeconds = w.restTimerSeconds;
-          let newIsRestActive = w.isRestActive;
-
-          if (!w.isPaused && w.startedAtTimestamp) {
-            newElapsed = calculateElapsedSeconds({
-              startedAtTimestamp: w.startedAtTimestamp,
-              now,
-              totalPausedMs: w.totalPausedMs,
-              fallbackSeconds: w.elapsedSeconds,
-            });
-          }
-
-          if (w.isRestActive && w.restTargetTimestamp) {
-            newRestSeconds = calculateRestRemainingSeconds(w.restTargetTimestamp, now);
-            if (newRestSeconds === 0) {
-              newIsRestActive = false;
-              soundEffects.playRestFinished();
-            }
-          }
-
-          if (
-            newElapsed === w.elapsedSeconds &&
-            newRestSeconds === w.restTimerSeconds &&
-            newIsRestActive === w.isRestActive
-          ) {
-            return w;
-          }
-
-          hasChanges = true;
-          return {
-            ...w,
-            elapsedSeconds: newElapsed,
-            restTimerSeconds: newRestSeconds,
-            isRestActive: newIsRestActive,
-          };
-        });
-
-        return hasChanges ? updatedList : prevList;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [activeWorkouts.length]);
 
   // Start live workout (Single or Dual Mode)
   const startWorkout = async (
