@@ -32,7 +32,7 @@ import { ActiveWorkoutsSection } from './ActiveWorkoutsSection';
 import { QuickStartWorkoutModal } from './QuickStartWorkoutModal';
 import { StorySelectionModal } from './StorySelectionModal';
 import { NewStudentModal } from '../students/NewStudentModal';
-import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
+const WorkoutStoryModal = lazy(() => import('../story/WorkoutStoryModal').then(m => ({ default: m.WorkoutStoryModal })));
 import { ExternalWorkoutStoryModal } from '../story/ExternalWorkoutStoryModal';
 import { DailySummaryStoryModal } from '../story/DailySummaryStoryModal';
 import { SessionSummaryViewModal } from '../workout/SessionSummaryViewModal';
@@ -484,24 +484,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {showExternalStoryModal && externalStoryData && (
-        <WorkoutStoryModal
-          session={null}
-          externalData={externalStoryData}
-          onClose={() => {
-            setShowExternalStoryModal(false);
-          }}
-          onEditExternalData={() => {
-            setShowExternalStoryModal(false);
-            setShowExternalWorkoutModal(true);
-          }}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={null}
+            externalData={externalStoryData}
+            onClose={() => {
+              setShowExternalStoryModal(false);
+            }}
+            onEditExternalData={() => {
+              setShowExternalStoryModal(false);
+              setShowExternalWorkoutModal(true);
+            }}
+          />
+        </Suspense>
       )}
 
       {selectedStorySession && (
-        <WorkoutStoryModal
-          session={selectedStorySession}
-          onClose={() => setSelectedStorySession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={selectedStorySession}
+            onClose={() => setSelectedStorySession(null)}
+          />
+        </Suspense>
       )}
 
       {showDailyStoryModal && (
