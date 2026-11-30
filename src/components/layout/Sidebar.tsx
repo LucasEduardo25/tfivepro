@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-current={isActive ? 'page' : undefined}
         className={`w-full flex items-center gap-3 ${nested ? 'pl-10 pr-3' : 'px-3'} py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors group relative ${
           isActive
-            ? 'bg-[#27272A] text-white shadow-sm'
+            ? 'tfive-nav-active bg-[#27272A] text-white shadow-sm'
             : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
         }`}
       >
@@ -168,10 +168,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className={`hidden md:flex flex-col bg-white border-r border-[#E4E4E7] transition-all duration-200 select-none z-30 shrink-0 ${
+    <aside className={`tfive-sidebar hidden md:flex flex-col bg-white border-r border-[#E4E4E7] transition-all duration-200 select-none z-30 shrink-0 ${
       isCollapsed ? 'w-[70px]' : 'w-60'
     }`}>
-      <div className="h-16 px-4 flex items-center justify-between border-b border-[#E4E4E7] bg-white">
+      <div className="tfive-sidebar-brand h-16 px-4 flex items-center justify-between border-b border-[#E4E4E7] bg-white">
         <button
           type="button"
           onClick={() => onSelectTab('dashboard')}
