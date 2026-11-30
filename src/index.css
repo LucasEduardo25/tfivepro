@@ -490,3 +490,17 @@ html[data-theme="dark"] .tfive-proposals-page :is(.text-gray-900,.text-gray-800,
   .tfive-templates-page, .tfive-exercises-page, .tfive-proposals-page,
   .tfive-live-workout { padding-bottom: 1.25rem; }
 }
+
+/* Ajustes finais de contraste e identidade do menu lateral. */
+.tfive-app-shell .tfive-sidebar .tfive-logo span:first-child { color: var(--app-text) !important; }
+.tfive-app-shell .tfive-sidebar .tfive-logo span:last-child { color: var(--app-text-muted) !important; }
+.tfive-app-shell .tfive-sidebar nav button[aria-current="page"] {
+  background: var(--app-accent) !important;
+  color: #FFFFFF !important;
+}
+.tfive-app-shell .tfive-sidebar nav button[aria-current="page"] svg { color: #FFFFFF !important; }
+html[data-theme="dark"] .tfive-app-shell .tfive-sidebar nav button[aria-current="page"] {
+  background: #E4E4E7 !important;
+  color: #18181B !important;
+}
+html[data-theme="dark"] .tfive-app-shell .tfive-sidebar nav button[aria-current="page"] svg { color: #18181B !important; }
