@@ -37,11 +37,15 @@ jobs:
       - name: Regenerate package lock from manifest
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
+      - name: Require committed lockfile consistency on pull requests
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code -- package-lock.json
+
       - name: Install locked dependencies
         run: npm ci
 
       - name: Commit reviewed lockfile synchronization
-        if: success()
+        if: github.event_name == 'push' && success()
         shell: bash
         run: |
           if ! git diff --quiet -- package-lock.json; then
