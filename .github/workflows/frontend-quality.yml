@@ -43,6 +43,9 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Frontend regression tests
+        run: npm run test:frontend
+
       - name: Existing Stage 2 regression suite
         run: npm run test:stage2
 
