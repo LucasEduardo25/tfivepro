@@ -312,7 +312,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   }, [scheduleRecurrences]);
 
   return (
-    <div className="space-y-5 pb-20">
+    <div className="tfive-schedule-page space-y-5 pb-20">
       
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
