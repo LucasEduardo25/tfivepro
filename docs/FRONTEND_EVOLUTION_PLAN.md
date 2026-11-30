@@ -83,7 +83,7 @@
 **Progress (2026-11-30):**
 - Added `React.lazy` / `Suspense` boundaries for all primary tab views and post-workout/presentation modals.
 - Deferred report PDF generation and workout story generation until the user opens those tools.
-- The production build passes. The generated output still reports large on-demand chunks (StudentProfileView ~717 KB, WorkoutStoryModal ~671 KB, and the entry chunk ~746 KB before gzip). These are not all initial screen downloads, but the entry chunk remains a candidate for further analysis and splitting.
+- The production build passes. The generated output still reports large chunks (StudentProfileView ~717 KB, WorkoutStoryModal ~671 KB, and a generic `index-*.js` chunk ~746 KB before gzip). The screen/story chunks are loaded on demand. The generic index chunk needs dependency attribution before we can classify it as initial payload or choose a safe split.
 - Do not claim a measured startup improvement until a browser cold-load comparison is captured.
 
 - Use `React.lazy` and `Suspense` for tab-level feature boundaries.
