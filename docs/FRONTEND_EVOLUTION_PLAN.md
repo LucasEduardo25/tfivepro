@@ -19,6 +19,7 @@
 - The live-workout timer updates `activeWorkouts` on a one-second interval and persists active-workout state from that update path. This may cause avoidable work and renders; inspect exact effects and consumers before changing it.
 - `package.json` provides `build` and `lint` scripts. There is no general-purpose unit/component test script or test-runner configuration in the inspected package manifest. Existing `test:stage2` is a specific validation script, not a substitute for frontend regression tests.
 - The current production deployment is on `main`. All work here must remain isolated until reviewed and explicitly merged.
+- `package.json` and the committed `package-lock.json` are out of sync: the manifest declares `@musclemap/react`, `@musclemap/core`, and `@musclemap/assets`, which are absent from the lockfile; the lockfile also contains `firebase`, which is not declared in the manifest. GitHub Actions confirmed that `npm ci` stops on this mismatch before lint/build/tests can run.
 
 ## Non-negotiable invariants
 
@@ -33,6 +34,15 @@
 ## Proposed sequence
 
 ### Phase 0 — Baseline and safety net (first implementation phase)
+
+**Progress (2026-11-30):**
+
+- Added `.github/workflows/frontend-quality.yml` on this branch. It is configured to run locked installation, TypeScript validation, production build, frontend regression tests, the existing Stage 2 validation, and bundle-size reporting. It does not access Supabase or production credentials.
+- Added `npm run test:frontend` using the existing `tsx` development dependency and Node's built-in test runner; no new package dependency was introduced.
+- Added seven focused tests for live-workout authority invariants: missing student ID, active student acceptance, archived student rejection, completed/cancelled session rejection, `endTime` finalization, in-progress session acceptance, and empty session ID rejection.
+- First Actions run failed at `npm ci` because of the manifest/lockfile mismatch described above. Lint, build, and test steps were therefore skipped. No application code or data was changed.
+
+**Current blocker:** regenerate and review `package-lock.json` from the actual `package.json` on this branch, then rerun CI. Do not silently bypass `npm ci` or remove dependencies to make the pipeline green.
 
 - Record the current build and TypeScript check results.
 - Inspect the full timer lifecycle and every consumer of `activeWorkouts`.
