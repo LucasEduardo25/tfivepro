@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActiveWorkoutState } from '../types';
 import { calculateElapsedSeconds, calculateRestRemainingSeconds } from '../services/liveWorkoutTimerService';
-import { soundEffects } from '../utils/audio';
 
 /**
  * Keeps the one-second display clock local to the component that renders it.
@@ -11,12 +10,10 @@ export function useActiveWorkoutClock(
   activeWorkouts: ActiveWorkoutState[],
 ): ActiveWorkoutState[] {
   const [now, setNow] = useState(() => Date.now());
-  const previousRestingSessions = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (activeWorkouts.length === 0) {
       setNow(Date.now());
-      previousRestingSessions.current = new Set();
       return;
     }
 
@@ -56,22 +53,6 @@ export function useActiveWorkoutClock(
     [activeWorkouts, now],
   );
 
-  useEffect(() => {
-    const currentlyResting = new Set<string>();
-
-    for (const workout of activeWorkouts) {
-      if (!workout.isRestActive || !workout.restTargetTimestamp) continue;
-
-      const remaining = calculateRestRemainingSeconds(workout.restTargetTimestamp, now);
-      if (remaining > 0) {
-        currentlyResting.add(workout.sessionId);
-      } else if (previousRestingSessions.current.has(workout.sessionId)) {
-        soundEffects.playRestFinished();
-      }
-    }
-
-    previousRestingSessions.current = currentlyResting;
-  }, [activeWorkouts, now]);
 
   return displayWorkouts;
 }
