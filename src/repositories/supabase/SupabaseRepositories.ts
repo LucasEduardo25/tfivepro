@@ -2277,11 +2277,22 @@ export class SupabaseWorkoutTemplateRepository implements IWorkoutTemplateReposi
     return allData.map(t => this.mapTemplate(t));
   }
 
+  private resolveTemplateUuid(id: string): string | null {
+    if (isUUID(id)) return id;
+    // Os IDs locais antigos usam o formato "prefixo-UUID", mas a tabela
+    // workout_templates armazena somente o UUID (não possui legacy_id).
+    const match = id.match(/^[a-z0-9_]+-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+    return match && isUUID(match[1]) ? match[1] : null;
+  }
+
   async getById(id: string): Promise<WorkoutTemplate | null> {
-    const isU = isUUID(id);
-    if (!isU) return null; // No legacy_id in workout_templates
-    
-    const { data, error } = await fromTable('workout_templates').select('*').eq('id', id).maybeSingle();
+    const templateUuid = this.resolveTemplateUuid(id);
+    if (!templateUuid) return null;
+
+    const { data, error } = await fromTable('workout_templates')
+      .select('*')
+      .eq('id', templateUuid)
+      .maybeSingle();
     if (error) throw error;
     if (!data) return null;
     return this.mapTemplate(data);
@@ -2316,10 +2327,10 @@ export class SupabaseWorkoutTemplateRepository implements IWorkoutTemplateReposi
   }
 
   async update(id: string, patch: Partial<WorkoutTemplate>): Promise<WorkoutTemplate> {
-    const existing = await this.getById(id);
-    if (!existing) throw new Error(`Template ${id} not found`);
-    const isU = isUUID(id);
-    if (!isU) throw new Error(`Invalid UUID ${id}`);
+    const templateUuid = this.resolveTemplateUuid(id);
+    if (!templateUuid) throw new Error(`Identificador inválido para o modelo de treino: ${id}`);
+    const existing = await this.getById(templateUuid);
+    if (!existing) throw new Error(`Modelo de treino ${id} não encontrado`);
     
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString()
@@ -2338,7 +2349,7 @@ export class SupabaseWorkoutTemplateRepository implements IWorkoutTemplateReposi
     
     const { data, error } = await fromTable('workout_templates')
       .update(updatePayload)
-      .eq('id', id)
+      .eq('id', templateUuid)
       .select()
       .single();
       
@@ -2347,9 +2358,9 @@ export class SupabaseWorkoutTemplateRepository implements IWorkoutTemplateReposi
   }
 
   async delete(id: string): Promise<void> {
-    const isU = isUUID(id);
-    if (!isU) return;
-    const { error } = await fromTable('workout_templates').delete().eq('id', id);
+    const templateUuid = this.resolveTemplateUuid(id);
+    if (!templateUuid) throw new Error(`Identificador inválido para excluir o modelo de treino: ${id}`);
+    const { error } = await fromTable('workout_templates').delete().eq('id', templateUuid);
     if (error) throw error;
   }
   
