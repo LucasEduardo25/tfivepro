@@ -10,6 +10,7 @@ import {
 import { ActiveWorkoutState } from '../../types';
 import { formatTimer, formatTonnesOrKg } from '../../utils/calculations';
 import { StudentAvatar } from '../common/StudentAvatar';
+import { useActiveWorkoutClock } from '../../hooks/useActiveWorkoutClock';
 
 interface ActiveWorkoutsSectionProps {
   activeWorkouts: ActiveWorkoutState[];
@@ -22,7 +23,8 @@ export const ActiveWorkoutsSection: React.FC<ActiveWorkoutsSectionProps> = ({
   onOpenLiveWorkout,
   onFinishWorkout
 }) => {
-  if (activeWorkouts.length === 0) return null;
+  const displayWorkouts = useActiveWorkoutClock(activeWorkouts);
+  if (displayWorkouts.length === 0) return null;
 
   return (
     <div className="space-y-3">
@@ -30,18 +32,18 @@ export const ActiveWorkoutsSection: React.FC<ActiveWorkoutsSectionProps> = ({
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-            {activeWorkouts.length === 2 
+            {displayWorkouts.length === 2 
               ? 'Treinos em Andamento (Modo Duplo)' 
               : 'Treino em Andamento'}
           </h2>
         </div>
         <span className="text-xs font-semibold text-[#4B5563]">
-          {activeWorkouts.length} / 2 ativos
+          {displayWorkouts.length} / 2 ativos
         </span>
       </div>
 
-      <div className={`grid gap-4 ${activeWorkouts.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
-        {activeWorkouts.map((workout) => {
+      <div className={`grid gap-4 ${displayWorkouts.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+        {displayWorkouts.map((workout) => {
           const sessionSets = Array.isArray(workout.session?.sets) ? workout.session.sets : [];
           const completedSets = sessionSets.filter(s => s && !s.isWarmup && s.status === 'completed');
           const lastSet = completedSets[completedSets.length - 1];
