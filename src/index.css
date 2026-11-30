@@ -287,3 +287,133 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .tfive-main-content { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; }
   .tfive-app-shell main { scroll-padding-bottom: 6rem; }
 }
+
+/* =========================================================
+   TFIVE PRO — redesign transversal v2
+   Aplicado sobre os componentes existentes para preservar fluxos.
+========================================================= */
+:root {
+  --app-radius-card: 1.125rem;
+  --app-radius-control: .8rem;
+  --app-content-width: 1440px;
+}
+.tfive-sidebar {
+  width: 248px;
+  border-right-color: var(--app-border) !important;
+  box-shadow: 1px 0 0 rgb(24 24 27 / .015);
+}
+.tfive-sidebar-brand {
+  min-height: 72px;
+  border-bottom-color: var(--app-border) !important;
+  padding-inline: 1.25rem;
+}
+.tfive-topbar {
+  min-height: 68px;
+  border-bottom-color: var(--app-border) !important;
+  box-shadow: 0 1px 0 rgb(24 24 27 / .015);
+}
+.tfive-topbar h1 { letter-spacing: -.035em; }
+.tfive-icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tfive-sidebar nav { padding: 1.1rem .8rem; }
+.tfive-sidebar nav > div { margin-block: .22rem; }
+.tfive-sidebar nav button { min-height: 43px; }
+.tfive-sidebar nav button[aria-current="page"] {
+  background: var(--app-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgb(24 24 27 / .10);
+}
+.tfive-sidebar nav button[aria-current="page"] svg { color: #fff !important; }
+.tfive-sidebar nav button:not([aria-current="page"]):hover {
+  background: var(--app-surface-subtle) !important;
+  color: var(--app-text) !important;
+}
+.tfive-dashboard { padding-bottom: 1.25rem; }
+.tfive-dashboard > header:first-child {
+  min-height: 132px;
+  padding: 1.65rem 1.75rem;
+  border-radius: 1.35rem;
+  border-color: var(--app-border) !important;
+  background: linear-gradient(115deg, var(--app-surface) 0%, var(--app-surface-muted) 100%) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard > header h1 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  letter-spacing: -.045em;
+}
+.tfive-dashboard > header p { color: var(--app-text-secondary) !important; }
+.tfive-dashboard button { transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.tfive-dashboard button:active { transform: translateY(1px); }
+.tfive-dashboard > div.grid > button {
+  min-height: 76px;
+  padding: 1rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(24 24 27 / .025);
+}
+.tfive-dashboard > div.grid > button:hover {
+  border-color: var(--app-border-strong) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard :is(.rounded-2xl, .rounded-3xl)[class*="bg-white"] {
+  border-color: var(--app-border) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard :is(h2,h3) { letter-spacing: -.025em; }
+.tfive-dashboard :is(.text-\[\#1F2937\], .text-\[\#202124\]) { color: var(--app-text) !important; }
+.tfive-dashboard :is(.text-\[\#4B5563\], .text-\[\#52525B\]) { color: var(--app-text-secondary) !important; }
+
+/* Normalização das superfícies nas telas internas sem tocar em botões ou ações. */
+.tfive-main-content main :is(div,section,article)[class*="rounded-2xl"][class*="bg-white"]:not(button) {
+  border-color: var(--app-border);
+}
+.tfive-main-content main :is(div,section,article)[class*="rounded-2xl"][class*="bg-white"] {
+  box-shadow: var(--app-shadow);
+}
+.tfive-main-content main :is(input,textarea,select) {
+  min-height: 40px;
+  border-radius: var(--app-radius-control);
+  border-color: var(--app-border-strong);
+}
+.tfive-main-content main :is(input,textarea,select):focus {
+  border-color: var(--app-text-muted);
+  box-shadow: 0 0 0 3px rgb(161 161 170 / .16);
+}
+.tfive-main-content main :is(h1,h2,h3) { letter-spacing: -.025em; }
+.tfive-main-content main :is(.rounded-xl,.rounded-2xl,.rounded-3xl) { scroll-margin-top: 1rem; }
+
+/* Contraste consistente das superfícies claras em modo escuro. */
+html[data-theme="dark"] .tfive-dashboard > header:first-child {
+  background: linear-gradient(115deg, var(--app-surface) 0%, var(--app-surface-muted) 100%) !important;
+}
+html[data-theme="dark"] .tfive-dashboard :is(.text-\[\#1F2937\], .text-\[\#202124\], .text-\[\#18181B\]) {
+  color: var(--app-text) !important;
+}
+html[data-theme="dark"] .tfive-dashboard :is(.text-\[\#4B5563\], .text-\[\#52525B\], .text-\[\#71717A\]) {
+  color: var(--app-text-secondary) !important;
+}
+html[data-theme="dark"] .tfive-sidebar nav button:not([aria-current="page"]) {
+  color: var(--app-text-secondary);
+}
+html[data-theme="dark"] .tfive-sidebar nav button:not([aria-current="page"]):hover {
+  color: var(--app-text) !important;
+}
+html[data-theme="dark"] .tfive-topbar { background: var(--app-surface) !important; }
+html[data-theme="dark"] .tfive-mobile-nav { background: rgb(27 27 31 / .96) !important; border-color: var(--app-border) !important; }
+html[data-theme="dark"] .tfive-mobile-sheet > div[role="dialog"] { background: var(--app-surface) !important; border-color: var(--app-border) !important; }
+
+.tfive-mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
+.tfive-mobile-sheet [role="dialog"] { border-radius: 1.5rem 1.5rem 0 0; }
+@media (max-width: 767px) {
+  .tfive-dashboard { gap: 1rem; }
+  .tfive-dashboard > header:first-child { padding: 1.25rem; min-height: auto; border-radius: 1.1rem; }
+  .tfive-dashboard > div.grid > button { min-height: 68px; padding: .8rem; }
+  .tfive-main-content { padding-inline: .875rem !important; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .tfive-sidebar { width: 76px; }
+}
