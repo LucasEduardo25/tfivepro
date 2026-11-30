@@ -30,7 +30,7 @@ import { EvolutionReportsTab } from '../reports/EvolutionReportsTab';
 import { useApp } from '../../context/AppContext';
 
 import { EvolutionPhotosGallery } from './EvolutionPhotosGallery';
-import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
+const WorkoutStoryModal = lazy(() => import('../story/WorkoutStoryModal').then(m => ({ default: m.WorkoutStoryModal })));
 import { SessionSummaryViewModal } from '../workout/SessionSummaryViewModal';
 import { SaveRoutineAsTemplateModal } from '../templates/SaveRoutineAsTemplateModal';
 import { TemplateSelectorModal } from '../templates/TemplateSelectorModal';
@@ -2401,10 +2401,12 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
 
       {/* Workout Story Generator Modal */}
       {selectedStorySession && (
-        <WorkoutStoryModal
-          session={selectedStorySession}
-          onClose={() => setSelectedStorySession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={selectedStorySession}
+            onClose={() => setSelectedStorySession(null)}
+          />
+        </Suspense>
       )}
 
       {/* Session Summary View Modal (History Details with BodyMap) */}
