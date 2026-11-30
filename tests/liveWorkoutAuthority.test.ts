@@ -5,6 +5,10 @@ import {
   isSessionFinalized,
   validateLiveWorkoutStudent,
 } from '../src/services/liveWorkoutAuthorityService';
+import {
+  calculateElapsedSeconds,
+  calculateRestRemainingSeconds,
+} from '../src/services/liveWorkoutTimerService';
 
 test('live workout authority: rejects a missing student identifier', () => {
   const result = validateLiveWorkoutStudent({ studentId: '' } as any, []);
@@ -55,4 +59,42 @@ test('live workout authority: keeps an in-progress session without endTime activ
 
 test('live workout authority: treats an empty session id as finalized', () => {
   assert.equal(isSessionFinalized('', []), true);
+});
+
+test('workout timer: calculates elapsed seconds from the start timestamp', () => {
+  assert.equal(calculateElapsedSeconds({
+    startedAtTimestamp: 10_000,
+    now: 75_500,
+    totalPausedMs: 5_000,
+  }), 60);
+});
+
+test('workout timer: pause freezes elapsed time at pausedAtTimestamp', () => {
+  assert.equal(calculateElapsedSeconds({
+    startedAtTimestamp: 10_000,
+    now: 200_000,
+    totalPausedMs: 20_000,
+    isPaused: true,
+    pausedAtTimestamp: 90_000,
+  }), 60);
+});
+
+test('workout timer: resumed elapsed time excludes accumulated pause duration', () => {
+  assert.equal(calculateElapsedSeconds({
+    startedAtTimestamp: 10_000,
+    now: 130_000,
+    totalPausedMs: 30_000,
+  }), 90);
+});
+
+test('workout timer: clamps invalid or negative elapsed time to zero', () => {
+  assert.equal(calculateElapsedSeconds({
+    startedAtTimestamp: 50_000,
+    now: 10_000,
+  }), 0);
+});
+
+test('rest timer: derives remaining time from its absolute target timestamp', () => {
+  assert.equal(calculateRestRemainingSeconds(12_500, 10_000), 3);
+  assert.equal(calculateRestRemainingSeconds(9_000, 10_000), 0);
 });
