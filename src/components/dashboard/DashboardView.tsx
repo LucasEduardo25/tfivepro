@@ -158,7 +158,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const isBrandNewAccount = students.length === 0 && sessions.length === 0;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="tfive-dashboard space-y-6 max-w-7xl mx-auto">
       
       {/* 1. CABEÇALHO OPERACIONAL */}
       <header className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
