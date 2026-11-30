@@ -98,7 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <span className="relative shrink-0">
           <Icon className={`w-4 h-4 ${isActive ? 'text-white' : item.isLive ? 'text-emerald-500' : 'text-[#4B5563]'}`} />
           {item.isLive && (
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400" />
           )}
         </span>
         {!isCollapsed && (
