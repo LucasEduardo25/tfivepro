@@ -92,7 +92,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors shrink-0"
             aria-label={`Abrir treino ao vivo. ${activeWorkouts.length} treino(s) em andamento`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="hidden sm:inline">Ao vivo ({activeWorkouts.length})</span>
             <span className="sm:hidden font-mono-nums font-bold">{activeWorkouts.length}</span>
           </button>
