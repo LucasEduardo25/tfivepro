@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { 
   Play, 
   Calendar, 
@@ -36,7 +36,7 @@ import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
 import { ExternalWorkoutStoryModal } from '../story/ExternalWorkoutStoryModal';
 import { DailySummaryStoryModal } from '../story/DailySummaryStoryModal';
 import { SessionSummaryViewModal } from '../workout/SessionSummaryViewModal';
-import { ReportPDFModal } from '../reports/ReportPDFModal';
+const ReportPDFModal = lazy(() => import('../reports/ReportPDFModal').then(m => ({ default: m.ReportPDFModal })));
 import { TodayHub } from '../today/TodayHub';
 
 interface DashboardViewProps {
@@ -522,14 +522,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {reportStudentSession && (
-        <ReportPDFModal
-          student={reportStudentSession.student}
-          trainerProfile={trainerProfile}
-          sessions={sessions.filter(s => s.studentId === reportStudentSession.student.id)}
-          assessments={assessments.filter(a => a.studentId === reportStudentSession.student.id)}
-          routines={routines.filter(r => r.studentId === reportStudentSession.student.id)}
-          onClose={() => setReportStudentSession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando relatório...</div>}>
+          <ReportPDFModal
+            student={reportStudentSession.student}
+            trainerProfile={trainerProfile}
+            sessions={sessions.filter(s => s.studentId === reportStudentSession.student.id)}
+            assessments={assessments.filter(a => a.studentId === reportStudentSession.student.id)}
+            routines={routines.filter(r => r.studentId === reportStudentSession.student.id)}
+            onClose={() => setReportStudentSession(null)}
+          />
+        </Suspense>
       )}
 
     </div>
