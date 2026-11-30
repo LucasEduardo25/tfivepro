@@ -2,7 +2,7 @@
 
 **Branch:** `refactor/frontend-performance-2026-11`  
 **Base:** `main`  
-**Status:** Planning / baseline-first  
+**Status:** Active implementation on isolated branch; automated quality gates green through the latest validated commit  
 **Production policy:** No direct changes to `main`, no production deploys, and no Supabase schema, data, RLS, or migration changes in this workstream.
 
 ## Goals
@@ -55,6 +55,13 @@
 
 ### Phase 1 — Isolate live-workout ticking
 
+**Progress (2026-11-30):**
+- Extracted elapsed/rest time calculations into `src/services/liveWorkoutTimerService.ts`, with regression tests for timestamp calculations, pause/resume, invalid timestamps, and rest countdown.
+- Removed the one-second `setActiveWorkouts` loop from the global AppContext. The display clock now runs locally through `useActiveWorkoutClock` in the live-workout and active-workout summary surfaces.
+- Rest-completion audio is scheduled from the absolute rest target timestamp and does not require global state updates. Extending rest now derives the actual remaining time from the target timestamp rather than a potentially stale display counter.
+- Finishing a workout calculates the final duration from authoritative timestamps, including pause time.
+- This removes per-second IndexedDB writes and Supabase synchronization from the clock path, and prevents the global AppContext from rerendering every second solely for the timer.
+
 - Separate high-frequency clock display updates from persistent workout data.
 - Derive elapsed time from stable timestamps rather than using global application state as a one-second clock.
 - Persist only meaningful workout transitions and recorded set changes, with recovery behavior tested.
@@ -72,6 +79,12 @@
 **Exit criteria:** same user workflows and data behavior; measured reduction in unrelated renders; TypeScript and build checks pass.
 
 ### Phase 3 — Lazy-load feature screens and heavy utilities
+
+**Progress (2026-11-30):**
+- Added `React.lazy` / `Suspense` boundaries for all primary tab views and post-workout/presentation modals.
+- Deferred report PDF generation and workout story generation until the user opens those tools.
+- The production build passes. The generated output still reports large on-demand chunks (StudentProfileView ~717 KB, WorkoutStoryModal ~671 KB, and the entry chunk ~746 KB before gzip). These are not all initial screen downloads, but the entry chunk remains a candidate for further analysis and splitting.
+- Do not claim a measured startup improvement until a browser cold-load comparison is captured.
 
 - Use `React.lazy` and `Suspense` for tab-level feature boundaries.
 - Split especially heavy feature dependencies (PDF/export, OCR/Tesseract, Intelligence, visualization) behind the relevant user action or feature boundary.
@@ -98,6 +111,15 @@
 5. Confirm no database migrations, Supabase policy changes, or production data writes are included.
 6. Review bundle-size and React Profiler comparisons against the baseline.
 7. Verify no secrets, environment values, or user data entered the diff or test fixtures.
+
+## Current implementation status (2026-11-30)
+
+- Automated CI is green on the latest validated commit: `npm ci`, `npm run lint`, `npm run build`, `npm run test:frontend`, and `npm run test:stage2`.
+- The frontend regression file currently covers 12 invariants/calculations.
+- The lockfile has been synchronized with the manifest on this branch; no dependencies were added for the test harness.
+- No Supabase schema, policies, migrations, credentials, or production data were changed.
+- No browser-based manual smoke test, Lighthouse run, or React Profiler capture has been completed in this environment. These remain required before merging.
+- Phase 2 (context/domain separation) and the remaining bundle analysis are still open; the current branch is not declared production-ready.
 
 ## Manual regression checklist
 
