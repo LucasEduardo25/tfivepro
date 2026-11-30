@@ -65,7 +65,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   const hasActiveWorkouts = activeWorkouts.length > 0;
 
   return (
-    <header className="h-14 px-3 sm:px-6 bg-white border-b border-[#E5E7EB] flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 min-w-0 max-w-full">
+    <header className="tfive-topbar h-[68px] px-3 sm:px-7 bg-white border-b border-[#E5E7EB] flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 min-w-0 max-w-full">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 overflow-hidden">
         <button
           type="button"
@@ -77,7 +77,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         </button>
         <div className="hidden md:block min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-bold text-[#1F2937] tracking-tight truncate">{currentInfo.title}</h1>
+            <h1 className="text-lg font-bold text-[#1F2937] tracking-tight truncate">{currentInfo.title}</h1>
             <span className="text-xs text-[#4B5563] hidden sm:inline">•</span>
             <p className="text-xs text-[#4B5563] truncate hidden sm:inline">{currentInfo.subtitle}</p>
           </div>
@@ -112,7 +112,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         <button
           type="button"
           onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')}
-          className="p-2 rounded-lg text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3F4F6] transition-colors"
+          className="tfive-icon-button p-2.5 rounded-xl text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3F4F6] transition-colors"
           title={theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'}
           aria-label={theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'}
         >
