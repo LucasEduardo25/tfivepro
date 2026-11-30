@@ -12,6 +12,7 @@
 
 import { ActiveWorkoutState, Student, WorkoutSession } from '../types';
 import { validateAndSanitizeActiveWorkout } from '../db/indexedDB';
+import { calculateElapsedSeconds, calculateRestRemainingSeconds } from './liveWorkoutTimerService';
 
 export interface ResolveLiveWorkoutsParams {
   dataBackend: string;
@@ -253,36 +254,21 @@ export function resolveAuthoritativeActiveWorkouts(
     }
 
     // 7. Cálculo do Cronômetro derivado do started_at real
-    let calculatedElapsed = sanitized.elapsedSeconds || 0;
-    if (sanitized.startedAtTimestamp) {
-      if (sanitized.isPaused && sanitized.pausedAtTimestamp) {
-        calculatedElapsed = Math.max(
-          0,
-          Math.floor(
-            (sanitized.pausedAtTimestamp - sanitized.startedAtTimestamp - (sanitized.totalPausedMs || 0)) / 1000
-          )
-        );
-      } else if (!sanitized.isPaused) {
-        calculatedElapsed = Math.max(
-          0,
-          Math.floor(
-            (now - sanitized.startedAtTimestamp - (sanitized.totalPausedMs || 0)) / 1000
-          )
-        );
-      }
-    }
+    const calculatedElapsed = calculateElapsedSeconds({
+      startedAtTimestamp: sanitized.startedAtTimestamp,
+      now,
+      totalPausedMs: sanitized.totalPausedMs,
+      isPaused: sanitized.isPaused,
+      pausedAtTimestamp: sanitized.pausedAtTimestamp,
+      fallbackSeconds: sanitized.elapsedSeconds,
+    });
     sanitized.elapsedSeconds = calculatedElapsed;
 
     // 8. Cálculo do timer de descanso baseado em restTargetTimestamp
     if (sanitized.isRestActive && sanitized.restTargetTimestamp) {
-      const remaining = Math.ceil((sanitized.restTargetTimestamp - now) / 1000);
-      if (remaining > 0) {
-        sanitized.restTimerSeconds = remaining;
-        sanitized.isRestActive = true;
-      } else {
-        sanitized.restTimerSeconds = 0;
-        sanitized.isRestActive = false;
-      }
+      const remaining = calculateRestRemainingSeconds(sanitized.restTargetTimestamp, now);
+      sanitized.restTimerSeconds = remaining;
+      sanitized.isRestActive = remaining > 0;
     } else {
       sanitized.restTimerSeconds = 0;
       sanitized.isRestActive = false;
