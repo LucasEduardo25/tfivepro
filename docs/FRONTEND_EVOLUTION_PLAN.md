@@ -112,14 +112,15 @@
 6. Review bundle-size and React Profiler comparisons against the baseline.
 7. Verify no secrets, environment values, or user data entered the diff or test fixtures.
 
-## Current implementation status (2026-11-30)
+## Current implementation status (2026-12-02)
 
-- Automated CI is green on the latest validated commit: `npm ci`, `npm run lint`, `npm run build`, `npm run test:frontend`, and `npm run test:stage2`.
-- The frontend regression file currently covers 12 invariants/calculations.
-- The lockfile has been synchronized with the manifest on this branch; no dependencies were added for the test harness.
-- No Supabase schema, policies, migrations, credentials, or production data were changed.
-- No browser-based manual smoke test, Lighthouse run, or React Profiler capture has been completed in this environment. These remain required before merging.
-- Phase 2 (context/domain separation) and the remaining bundle analysis are still open; the current branch is not declared production-ready.
+- The branch contains the complete UI redesign, live-workout timer isolation, regression tests, and a frontend quality workflow.
+- The lockfile is synchronized with the manifest; no new dependency was introduced for the test harness.
+- Earlier CI execution validated `npm ci`, `npm run lint`, `npm run build`, `npm run test:frontend`, and `npm run test:stage2`, but a fresh run against the current head commit is still required before merge.
+- Netlify Deploy Preview now uses the production TFIVE Supabase project so it displays the principal student records. This is a live-data preview: edits made from the preview can affect production records. Staging remains separate and untouched.
+- No Supabase schema, policies, migrations, or production records were changed by this frontend work.
+- No browser-authenticated smoke test on the current preview, Lighthouse run, or React Profiler capture has been completed. These remain required before production publication.
+- Phase 2 (context/domain separation) and remaining bundle analysis are still open; do not describe the branch as fully performance-optimized until those items are measured.
 
 ## Manual regression checklist
 
