@@ -5,7 +5,7 @@ import App from './App.tsx';
 import './index.css';
 import { recordSanitizedError } from './services/errorLogService';
 
-// Global uncaught error listener to safeguard against startup crashes before React mounts
+// Captura erros de inicialização sem interromper a montagem do aplicativo.
 if (typeof window !== 'undefined') {
   window.addEventListener('error', (event) => {
     console.error('TFIVE PRO Global window.onerror:', event.error || event.message);
@@ -22,36 +22,24 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Register Service Worker for offline PWA capabilities & secure updates
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+// O Service Worker é registrado apenas em produção e em contexto seguro.
+// O registro não intercepta autenticação nem operações do Supabase.
+if (
+  typeof window !== 'undefined' &&
+  'serviceWorker' in navigator &&
+  import.meta.env.PROD
+) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((reg) => {
-        // Checagem proativa de atualizações
-        reg.update().catch(() => {});
-        
-        if (reg.waiting) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
-        reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('[TFIVE PRO PWA] Nova versão instalada em background.');
-              }
-            });
-          }
-        });
-      })
-      .catch((err) => {
-        console.warn('Service Worker registration skipped:', err);
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+      .then((registration) => registration.update().catch(() => undefined))
+      .catch((error) => {
+        console.warn('[TFIVE PRO PWA] Falha ao registrar Service Worker:', error);
       });
-  });
+  }, { once: true });
 }
 
 const rootElement = document.getElementById('root');
+
 if (rootElement) {
   createRoot(rootElement).render(
     <StrictMode>
@@ -59,5 +47,3 @@ if (rootElement) {
     </StrictMode>,
   );
 }
-
-
