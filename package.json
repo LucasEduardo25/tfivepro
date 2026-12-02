@@ -13,7 +13,8 @@
     "migrate:stage3": "tsx scripts/migrateToSupabaseStaging.ts",
     "migrate:stage3:dry-run": "tsx scripts/migrateToSupabaseStaging.ts --dry-run",
     "migrate:stage3:real": "tsx scripts/migrateToSupabaseStaging.ts --execute",
-    "migrate:stage3:test": "tsx scripts/migrateToSupabaseStaging.ts --source=fixture"
+    "migrate:stage3:test": "tsx scripts/migrateToSupabaseStaging.ts --source=fixture",
+    "test:frontend": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

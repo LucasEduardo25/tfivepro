@@ -18,6 +18,7 @@ import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
 import { ReportPDFModal } from '../reports/ReportPDFModal';
 import { StudentAvatar } from '../common/StudentAvatar';
 import { normalizeWorkoutRoutine } from '../../db/indexedDB';
+import { useActiveWorkoutClock } from '../../hooks/useActiveWorkoutClock';
 
 interface LiveWorkoutViewProps {
   onFinishWorkout?: () => void;
@@ -28,7 +29,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
   onExit
 }) => {
   const { 
-    activeWorkouts, 
+    activeWorkouts: storedActiveWorkouts, 
     students, 
     routines, 
     sessions,
@@ -36,6 +37,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
     startWorkout, 
     trainerProfile 
   } = useApp();
+  const activeWorkouts = useActiveWorkoutClock(storedActiveWorkouts);
 
   // Tab index for mobile/compact dual mode (0 or 1)
   const [selectedWorkoutIndex, setSelectedWorkoutIndex] = useState<number>(0);
@@ -104,7 +106,7 @@ export const LiveWorkoutView: React.FC<LiveWorkoutViewProps> = ({
   const currentFocusedIndex = Math.min(selectedWorkoutIndex, activeWorkouts.length - 1);
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="tfive-live-workout space-y-4 pb-16">
       
       {/* Top Dual Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121212] border border-[#27272A] p-3 sm:p-4 rounded-2xl">

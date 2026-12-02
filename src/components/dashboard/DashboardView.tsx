@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { 
   Play, 
   Calendar, 
@@ -32,11 +32,11 @@ import { ActiveWorkoutsSection } from './ActiveWorkoutsSection';
 import { QuickStartWorkoutModal } from './QuickStartWorkoutModal';
 import { StorySelectionModal } from './StorySelectionModal';
 import { NewStudentModal } from '../students/NewStudentModal';
-import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
+const WorkoutStoryModal = lazy(() => import('../story/WorkoutStoryModal').then(m => ({ default: m.WorkoutStoryModal })));
 import { ExternalWorkoutStoryModal } from '../story/ExternalWorkoutStoryModal';
 import { DailySummaryStoryModal } from '../story/DailySummaryStoryModal';
 import { SessionSummaryViewModal } from '../workout/SessionSummaryViewModal';
-import { ReportPDFModal } from '../reports/ReportPDFModal';
+const ReportPDFModal = lazy(() => import('../reports/ReportPDFModal').then(m => ({ default: m.ReportPDFModal })));
 import { TodayHub } from '../today/TodayHub';
 
 interface DashboardViewProps {
@@ -158,7 +158,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const isBrandNewAccount = students.length === 0 && sessions.length === 0;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="tfive-dashboard space-y-6 max-w-7xl mx-auto">
       
       {/* 1. CABEÇALHO OPERACIONAL */}
       <header className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -484,24 +484,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {showExternalStoryModal && externalStoryData && (
-        <WorkoutStoryModal
-          session={null}
-          externalData={externalStoryData}
-          onClose={() => {
-            setShowExternalStoryModal(false);
-          }}
-          onEditExternalData={() => {
-            setShowExternalStoryModal(false);
-            setShowExternalWorkoutModal(true);
-          }}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={null}
+            externalData={externalStoryData}
+            onClose={() => {
+              setShowExternalStoryModal(false);
+            }}
+            onEditExternalData={() => {
+              setShowExternalStoryModal(false);
+              setShowExternalWorkoutModal(true);
+            }}
+          />
+        </Suspense>
       )}
 
       {selectedStorySession && (
-        <WorkoutStoryModal
-          session={selectedStorySession}
-          onClose={() => setSelectedStorySession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={selectedStorySession}
+            onClose={() => setSelectedStorySession(null)}
+          />
+        </Suspense>
       )}
 
       {showDailyStoryModal && (
@@ -522,14 +526,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {reportStudentSession && (
-        <ReportPDFModal
-          student={reportStudentSession.student}
-          trainerProfile={trainerProfile}
-          sessions={sessions.filter(s => s.studentId === reportStudentSession.student.id)}
-          assessments={assessments.filter(a => a.studentId === reportStudentSession.student.id)}
-          routines={routines.filter(r => r.studentId === reportStudentSession.student.id)}
-          onClose={() => setReportStudentSession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando relatório...</div>}>
+          <ReportPDFModal
+            student={reportStudentSession.student}
+            trainerProfile={trainerProfile}
+            sessions={sessions.filter(s => s.studentId === reportStudentSession.student.id)}
+            assessments={assessments.filter(a => a.studentId === reportStudentSession.student.id)}
+            routines={routines.filter(r => r.studentId === reportStudentSession.student.id)}
+            onClose={() => setReportStudentSession(null)}
+          />
+        </Suspense>
       )}
 
     </div>

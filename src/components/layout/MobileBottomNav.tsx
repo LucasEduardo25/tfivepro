@@ -79,7 +79,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   return (
     <>
       <div
-        className={`md:hidden fixed inset-0 z-50 flex flex-col justify-end transition-all duration-300 ${
+        className={`tfive-mobile-sheet md:hidden fixed inset-0 z-50 flex flex-col justify-end transition-all duration-300 ${
           isMoreMenuOpen ? 'visible' : 'invisible pointer-events-none'
         }`}
         aria-hidden={!isMoreMenuOpen}
@@ -154,7 +154,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 
       <nav
         aria-label="Navegação principal"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-1 py-1 flex items-center justify-around select-none shadow-sm"
+        className="tfive-mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-1 py-1 flex items-center justify-around select-none shadow-sm"
         style={{ paddingBottom: 'max(4px, env(safe-area-inset-bottom, 4px))' }}
       >
         {mainNavItems.map(item => {

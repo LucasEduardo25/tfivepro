@@ -99,6 +99,8 @@ import {
   fetchLiveWorkoutsFromSupabaseStrict
 } from '../services/liveWorkoutSupabaseService';
 import { resolveAuthoritativeActiveWorkouts } from '../services/liveWorkoutAuthorityService';
+import { soundEffects } from '../utils/audio';
+import { calculateElapsedSeconds, calculateRestRemainingSeconds } from '../services/liveWorkoutTimerService';
 import {
   SyncStatus,
   SyncDiagnostic,
@@ -110,7 +112,6 @@ import {
   calculateEstimated1RM 
 } from '../utils/calculations';
 import { resolveProposalIdentifiers } from '../utils/proposalCalculations';
-import { soundEffects } from '../utils/audio';
 import { 
   materializeAppointmentsFromRecurrence, 
   parseISODate, 
@@ -645,66 +646,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (lock) lock.release().catch(() => {});
     };
   }, [hasLiveWorkout]);
-
-  // Master Timer Loop for active workouts (Runs every 1s updating elapsed & rest timers)
+ 
+  // Schedule rest-completion audio without updating global React state every second.
+  // Re-schedules only when a meaningful workout state transition changes the target.
   useEffect(() => {
-    if (activeWorkouts.length === 0) return;
+    const timeoutIds = activeWorkouts
+      .filter(w => w.isRestActive && w.restTargetTimestamp)
+      .map(workout => {
+        const targetTimestamp = workout.restTargetTimestamp as number;
+        const delay = Math.max(0, targetTimestamp - Date.now());
 
-    const interval = setInterval(() => {
-      const now = Date.now();
-      setActiveWorkouts(prevList => {
-        let hasChanges = false;
-        const updatedList = prevList.map(w => {
-          let needsUpdate = false;
-          let newElapsed = w.elapsedSeconds;
-          let newRestSeconds = w.restTimerSeconds;
-          let newIsRestActive = w.isRestActive;
-
-          // Update elapsed if not paused
-          if (!w.isPaused && w.startedAtTimestamp) {
-            const calculated = Math.max(0, Math.floor((now - w.startedAtTimestamp - (w.totalPausedMs || 0)) / 1000));
-            if (calculated !== w.elapsedSeconds) {
-              newElapsed = calculated;
-              needsUpdate = true;
-            }
+        return window.setTimeout(() => {
+          const current = activeWorkoutsRef.current.find(
+            item => item.sessionId === workout.sessionId
+          );
+          if (
+            current?.isRestActive &&
+            current.restTargetTimestamp === targetTimestamp &&
+            Date.now() >= targetTimestamp
+          ) {
+            soundEffects.playRestFinished();
           }
-
-          // Update rest timer
-          if (w.isRestActive && w.restTargetTimestamp) {
-            const remaining = Math.ceil((w.restTargetTimestamp - now) / 1000);
-            if (remaining > 0) {
-              if (remaining !== w.restTimerSeconds) {
-                newRestSeconds = remaining;
-                needsUpdate = true;
-              }
-            } else {
-              newRestSeconds = 0;
-              newIsRestActive = false;
-              needsUpdate = true;
-              soundEffects.playRestFinished();
-            }
-          }
-
-          if (needsUpdate) {
-            hasChanges = true;
-            const updated = {
-              ...w,
-              elapsedSeconds: newElapsed,
-              restTimerSeconds: newRestSeconds,
-              isRestActive: newIsRestActive
-            };
-            saveActiveWorkoutState(updated).catch(() => {});
-            return updated;
-          }
-          return w;
-        });
-
-        return hasChanges ? updatedList : prevList;
+        }, delay);
       });
-    }, 1000);
 
-    return () => clearInterval(interval);
-  }, [activeWorkouts.length]);
+    return () => timeoutIds.forEach(timeoutId => window.clearTimeout(timeoutId));
+  }, [activeWorkouts]);
+
+
 
   // Start live workout (Single or Dual Mode)
   const startWorkout = async (
@@ -1121,7 +1090,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       routineSnapshot: targetWorkout.routineSnapshot || targetWorkout.session.routineSnapshot,
       workoutSnapshot: targetWorkout.workoutSnapshot || targetWorkout.session.workoutSnapshot,
       endTime: new Date().toISOString(),
-      durationSeconds: targetWorkout.elapsedSeconds,
+      durationSeconds: calculateElapsedSeconds({
+        startedAtTimestamp: targetWorkout.startedAtTimestamp,
+        now: Date.now(),
+        totalPausedMs: targetWorkout.totalPausedMs,
+        isPaused: targetWorkout.isPaused,
+        pausedAtTimestamp: targetWorkout.pausedAtTimestamp,
+        fallbackSeconds: targetWorkout.elapsedSeconds,
+      }),
       status: 'completed',
       updatedAt: new Date().toISOString()
     };
@@ -1205,7 +1181,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addRestSeconds = (sessionId: string, additionalSeconds: number) => {
     const now = Date.now();
     updateActiveWorkout(sessionId, prev => {
-      const currentRemaining = prev.restTimerSeconds || 0;
+      const currentRemaining = prev.isRestActive && prev.restTargetTimestamp
+        ? calculateRestRemainingSeconds(prev.restTargetTimestamp, now)
+        : 0;
       const newRemaining = currentRemaining + additionalSeconds;
       return {
         ...prev,

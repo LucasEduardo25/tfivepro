@@ -259,7 +259,7 @@ export const StudentsListView: React.FC<StudentsListViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 pb-16 max-w-7xl mx-auto">
+    <div className="tfive-students-page space-y-5 pb-16 max-w-7xl mx-auto">
       
       {/* Header & New Student Action */}
       <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">

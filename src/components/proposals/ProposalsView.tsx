@@ -103,7 +103,7 @@ export const ProposalsView: React.FC<ProposalsViewProps> = ({ studentIdFilter })
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="tfive-proposals-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {viewMode === 'list' ? (
         <ProposalListView
           proposals={studentIdFilter ? proposals.filter(p => p.studentId === studentIdFilter) : proposals}

@@ -156,7 +156,7 @@ export const WorkoutTemplatesView: React.FC<WorkoutTemplatesViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 pb-16">
+    <div className="tfive-templates-page space-y-5 pb-16">
       
       {/* Top Header Banner */}
       <div className="bg-[#121212] border border-[#27272A] rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">

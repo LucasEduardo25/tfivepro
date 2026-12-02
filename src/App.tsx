@@ -3,22 +3,25 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AppShell } from './components/layout/AppShell';
-import { DashboardView } from './components/dashboard/DashboardView';
-import { StudentsListView } from './components/students/StudentsListView';
-import { StudentProfileView } from './components/students/StudentProfileView';
-import { LiveWorkoutView } from './components/workout/LiveWorkoutView';
-import { PostWorkoutSummaryModal } from './components/workout/PostWorkoutSummaryModal';
-import { StudentPresentationView } from './components/workout/StudentPresentationView';
-import { ExerciseBankView } from './components/exercises/ExerciseBankView';
-import { WorkoutTemplatesView } from './components/templates/WorkoutTemplatesView';
-import { ScheduleView } from './components/schedule/ScheduleView';
-import { FinancialView } from './components/financial/FinancialView';
-import { ProposalsView } from './components/proposals/ProposalsView';
-import { SettingsView } from './components/settings/SettingsView';
-import { TodayHub } from './components/today/TodayHub';
+
+// Feature screens are loaded only when their tab/modal is opened.
+const DashboardView = lazy(() => import('./components/dashboard/DashboardView').then(m => ({ default: m.DashboardView })));
+const StudentsListView = lazy(() => import('./components/students/StudentsListView').then(m => ({ default: m.StudentsListView })));
+const StudentProfileView = lazy(() => import('./components/students/StudentProfileView').then(m => ({ default: m.StudentProfileView })));
+const LiveWorkoutView = lazy(() => import('./components/workout/LiveWorkoutView').then(m => ({ default: m.LiveWorkoutView })));
+const PostWorkoutSummaryModal = lazy(() => import('./components/workout/PostWorkoutSummaryModal').then(m => ({ default: m.PostWorkoutSummaryModal })));
+const StudentPresentationView = lazy(() => import('./components/workout/StudentPresentationView').then(m => ({ default: m.StudentPresentationView })));
+const ExerciseBankView = lazy(() => import('./components/exercises/ExerciseBankView').then(m => ({ default: m.ExerciseBankView })));
+const WorkoutTemplatesView = lazy(() => import('./components/templates/WorkoutTemplatesView').then(m => ({ default: m.WorkoutTemplatesView })));
+const ScheduleView = lazy(() => import('./components/schedule/ScheduleView').then(m => ({ default: m.ScheduleView })));
+const FinancialView = lazy(() => import('./components/financial/FinancialView').then(m => ({ default: m.FinancialView })));
+const ProposalsView = lazy(() => import('./components/proposals/ProposalsView').then(m => ({ default: m.ProposalsView })));
+const SettingsView = lazy(() => import('./components/settings/SettingsView').then(m => ({ default: m.SettingsView })));
+const TodayHub = lazy(() => import('./components/today/TodayHub').then(m => ({ default: m.TodayHub })));
+const IntelligenceView = lazy(() => import('./components/intelligence/IntelligenceView').then(m => ({ default: m.IntelligenceView })));
 import { StartupLoadingScreen } from './components/common/StartupLoadingScreen';
 import { StartupRecoveryScreen } from './components/common/StartupRecoveryScreen';
 import { GlobalErrorBoundary } from './components/common/GlobalErrorBoundary';
@@ -29,7 +32,6 @@ import { LoginView } from './components/auth/LoginView';
 import { DATA_BACKEND } from './utils/constants';
 import { OfflineConnectivityBanner } from './components/common/OfflineConnectivityBanner';
 import { PWAUpdateNotification } from './components/pwa/PWAUpdateNotification';
-import { IntelligenceView } from './components/intelligence/IntelligenceView';
 
 const MainContent: React.FC = () => {
   const { 
@@ -136,6 +138,7 @@ const MainContent: React.FC = () => {
       )}
 
       {/* New Professional App Shell (Sidebar + Topbar + Content + MobileNav) */}
+      <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-neutral-500">Carregando módulo...</div>}>
       <AppShell
         currentTab={currentTab}
         onSelectTab={tab => {
@@ -253,6 +256,8 @@ const MainContent: React.FC = () => {
           }}
         />
       )}
+
+      </Suspense>
 
       {/* PWA Background Update Prompt */}
       <PWAUpdateNotification />

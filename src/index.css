@@ -257,3 +257,246 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 :root :is(button, [role="button"], a)[class*="bg-slate-900"] * {
   color: #FFFFFF !important;
 }
+
+/* TFIVE PRO — camada visual unificada do aplicativo */
+.tfive-app-shell { background: var(--app-bg); color: var(--app-text); }
+.tfive-main-column { background: var(--app-bg); }
+.tfive-main-content {
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--app-accent) 3%, transparent), transparent 52%), var(--app-bg);
+  scrollbar-gutter: stable;
+}
+.tfive-page-container { width: 100%; }
+.tfive-app-shell aside { background: var(--app-surface) !important; border-color: var(--app-border) !important; }
+.tfive-app-shell header {
+  background: color-mix(in srgb, var(--app-surface) 94%, transparent) !important;
+  border-color: var(--app-border) !important;
+  backdrop-filter: blur(16px);
+}
+.tfive-app-shell aside nav button, .tfive-app-shell aside > div button { min-height: 42px; border-radius: 12px; }
+.tfive-app-shell aside nav button[aria-current="page"] {
+  background: var(--app-surface-subtle) !important;
+  color: var(--app-text) !important;
+  box-shadow: inset 2px 0 0 var(--app-accent);
+}
+.tfive-app-shell aside nav button[aria-current="page"] svg { color: var(--app-text) !important; }
+.tfive-app-shell aside nav button:not([aria-current="page"]):hover { background: var(--app-surface-muted) !important; }
+.tfive-app-shell main { color: var(--app-text); }
+.tfive-app-shell :is(input, textarea, select) { background: var(--app-surface); color: var(--app-text); border-color: var(--app-border); }
+.tfive-app-shell :is(input, textarea, select)::placeholder { color: var(--app-text-muted); }
+@media (max-width: 767px) {
+  .tfive-main-content { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; }
+  .tfive-app-shell main { scroll-padding-bottom: 6rem; }
+}
+
+/* =========================================================
+   TFIVE PRO — redesign transversal v2
+   Aplicado sobre os componentes existentes para preservar fluxos.
+========================================================= */
+:root {
+  --app-radius-card: 1.125rem;
+  --app-radius-control: .8rem;
+  --app-content-width: 1440px;
+}
+.tfive-sidebar {
+  border-right-color: var(--app-border) !important;
+  box-shadow: 1px 0 0 rgb(24 24 27 / .015);
+}
+.tfive-sidebar-brand {
+  min-height: 72px;
+  border-bottom-color: var(--app-border) !important;
+  padding-inline: 1.25rem;
+}
+.tfive-topbar {
+  min-height: 68px;
+  border-bottom-color: var(--app-border) !important;
+  box-shadow: 0 1px 0 rgb(24 24 27 / .015);
+}
+.tfive-topbar h1 { letter-spacing: -.035em; }
+.tfive-icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tfive-sidebar nav { padding: 1.1rem .8rem; }
+.tfive-sidebar nav > div { margin-block: .22rem; }
+.tfive-sidebar nav button { min-height: 43px; }
+.tfive-sidebar nav button[aria-current="page"] {
+  background: var(--app-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgb(24 24 27 / .10);
+}
+.tfive-sidebar nav button[aria-current="page"] svg { color: #fff !important; }
+.tfive-sidebar nav button:not([aria-current="page"]):hover {
+  background: var(--app-surface-subtle) !important;
+  color: var(--app-text) !important;
+}
+.tfive-dashboard { padding-bottom: 1.25rem; }
+.tfive-dashboard > header:first-child {
+  min-height: 132px;
+  padding: 1.65rem 1.75rem;
+  border-radius: 1.35rem;
+  border-color: var(--app-border) !important;
+  background: linear-gradient(115deg, var(--app-surface) 0%, var(--app-surface-muted) 100%) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard > header h1 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  letter-spacing: -.045em;
+}
+.tfive-dashboard > header p { color: var(--app-text-secondary) !important; }
+.tfive-dashboard button { transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.tfive-dashboard button:active { transform: translateY(1px); }
+.tfive-dashboard > div.grid > button {
+  min-height: 76px;
+  padding: 1rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(24 24 27 / .025);
+}
+.tfive-dashboard > div.grid > button:hover {
+  border-color: var(--app-border-strong) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard :is(.rounded-2xl, .rounded-3xl)[class*="bg-white"] {
+  border-color: var(--app-border) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-dashboard :is(h2,h3) { letter-spacing: -.025em; }
+.tfive-dashboard :is(.text-\[\#1F2937\], .text-\[\#202124\]) { color: var(--app-text) !important; }
+.tfive-dashboard :is(.text-\[\#4B5563\], .text-\[\#52525B\]) { color: var(--app-text-secondary) !important; }
+
+/* Normalização das superfícies nas telas internas sem tocar em botões ou ações. */
+.tfive-main-content main :is(div,section,article)[class*="rounded-2xl"][class*="bg-white"]:not(button) {
+  border-color: var(--app-border);
+}
+.tfive-main-content main :is(div,section,article)[class*="rounded-2xl"][class*="bg-white"] {
+  box-shadow: var(--app-shadow);
+}
+.tfive-main-content main :is(input,textarea,select) {
+  min-height: 40px;
+  border-radius: var(--app-radius-control);
+  border-color: var(--app-border-strong);
+}
+.tfive-main-content main :is(input,textarea,select):focus {
+  border-color: var(--app-text-muted);
+  box-shadow: 0 0 0 3px rgb(161 161 170 / .16);
+}
+.tfive-main-content main :is(h1,h2,h3) { letter-spacing: -.025em; }
+.tfive-main-content main :is(.rounded-xl,.rounded-2xl,.rounded-3xl) { scroll-margin-top: 1rem; }
+
+/* Contraste consistente das superfícies claras em modo escuro. */
+html[data-theme="dark"] .tfive-dashboard > header:first-child {
+  background: linear-gradient(115deg, var(--app-surface) 0%, var(--app-surface-muted) 100%) !important;
+}
+html[data-theme="dark"] .tfive-dashboard :is(.text-\[\#1F2937\], .text-\[\#202124\], .text-\[\#18181B\]) {
+  color: var(--app-text) !important;
+}
+html[data-theme="dark"] .tfive-dashboard :is(.text-\[\#4B5563\], .text-\[\#52525B\], .text-\[\#71717A\]) {
+  color: var(--app-text-secondary) !important;
+}
+html[data-theme="dark"] .tfive-sidebar nav button:not([aria-current="page"]) {
+  color: var(--app-text-secondary);
+}
+html[data-theme="dark"] .tfive-sidebar nav button:not([aria-current="page"]):hover {
+  color: var(--app-text) !important;
+}
+html[data-theme="dark"] .tfive-topbar { background: var(--app-surface) !important; }
+html[data-theme="dark"] .tfive-mobile-nav { background: rgb(27 27 31 / .96) !important; border-color: var(--app-border) !important; }
+html[data-theme="dark"] .tfive-mobile-sheet > div[role="dialog"] { background: var(--app-surface) !important; border-color: var(--app-border) !important; }
+
+.tfive-mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
+.tfive-mobile-sheet [role="dialog"] { border-radius: 1.5rem 1.5rem 0 0; }
+@media (max-width: 767px) {
+  .tfive-dashboard { gap: 1rem; }
+  .tfive-dashboard > header:first-child { padding: 1.25rem; min-height: auto; border-radius: 1.1rem; }
+  .tfive-dashboard > div.grid > button { min-height: 68px; padding: .8rem; }
+  .tfive-main-content { padding-inline: .875rem !important; }
+}
+
+/* Componentes de operação: alunos, agenda, biblioteca e propostas. */
+.tfive-students-page > :first-child,
+.tfive-student-profile > :first-child,
+.tfive-schedule-page > :first-child,
+.tfive-templates-page > :first-child,
+.tfive-exercises-page > :first-child,
+.tfive-proposals-page > :first-child {
+  border-radius: 1.15rem;
+}
+.tfive-students-page > div[class*="bg-white"],
+.tfive-schedule-page > div[class*="bg-white"],
+.tfive-templates-page > div[class*="bg-white"],
+.tfive-exercises-page > div[class*="bg-white"],
+.tfive-proposals-page > div[class*="bg-white"],
+.tfive-student-profile > div[class*="bg-white"] {
+  border-color: var(--app-border) !important;
+  box-shadow: var(--app-shadow);
+}
+.tfive-students-page :is(h1,h2,h3),
+.tfive-student-profile :is(h1,h2,h3),
+.tfive-schedule-page :is(h1,h2,h3),
+.tfive-templates-page :is(h1,h2,h3),
+.tfive-exercises-page :is(h1,h2,h3),
+.tfive-proposals-page :is(h1,h2,h3) { letter-spacing: -.03em; }
+.tfive-students-page :is(input,select),
+.tfive-schedule-page :is(input,select),
+.tfive-templates-page :is(input,select),
+.tfive-exercises-page :is(input,select) {
+  min-height: 42px;
+  border-radius: .8rem;
+}
+.tfive-students-page button,
+.tfive-schedule-page button,
+.tfive-templates-page button,
+.tfive-exercises-page button,
+.tfive-proposals-page button { border-radius: .75rem; }
+.tfive-students-page table,
+.tfive-student-profile table,
+.tfive-schedule-page table,
+.tfive-templates-page table,
+.tfive-exercises-page table,
+.tfive-proposals-page table { border-collapse: separate; border-spacing: 0; }
+.tfive-students-page :is(th,td),
+.tfive-schedule-page :is(th,td),
+.tfive-templates-page :is(th,td),
+.tfive-exercises-page :is(th,td),
+.tfive-proposals-page :is(th,td) { border-color: var(--app-border) !important; }
+
+/* Treino ao vivo: manter a hierarquia operacional e destacar os controles de execução. */
+.tfive-live-workout { max-width: 1100px; margin-inline: auto; }
+.tfive-live-workout > :is(section,div) { border-radius: 1rem; }
+.tfive-live-workout :is(input,select) { min-height: 42px; }
+.tfive-live-workout button { min-height: 38px; }
+.tfive-live-workout :is([class*="bg-[#121212]"],[class*="bg-[#18181B]"]) {
+  border-color: var(--app-border) !important;
+}
+html[data-theme="dark"] .tfive-live-workout {
+  color: var(--app-text);
+}
+html[data-theme="dark"] .tfive-students-page :is(.text-gray-900,.text-gray-800,.text-gray-700),
+html[data-theme="dark"] .tfive-student-profile :is(.text-gray-900,.text-gray-800,.text-gray-700),
+html[data-theme="dark"] .tfive-schedule-page :is(.text-gray-900,.text-gray-800,.text-gray-700),
+html[data-theme="dark"] .tfive-templates-page :is(.text-gray-900,.text-gray-800,.text-gray-700),
+html[data-theme="dark"] .tfive-exercises-page :is(.text-gray-900,.text-gray-800,.text-gray-700),
+html[data-theme="dark"] .tfive-proposals-page :is(.text-gray-900,.text-gray-800,.text-gray-700) {
+  color: var(--app-text) !important;
+}
+@media (max-width: 767px) {
+  .tfive-students-page, .tfive-student-profile, .tfive-schedule-page,
+  .tfive-templates-page, .tfive-exercises-page, .tfive-proposals-page,
+  .tfive-live-workout { padding-bottom: 1.25rem; }
+}
+
+/* Ajustes finais de contraste e identidade do menu lateral. */
+.tfive-app-shell .tfive-sidebar .tfive-logo span:first-child { color: var(--app-text) !important; }
+.tfive-app-shell .tfive-sidebar .tfive-logo span:last-child { color: var(--app-text-muted) !important; }
+.tfive-app-shell .tfive-sidebar nav button[aria-current="page"] {
+  background: var(--app-accent) !important;
+  color: #FFFFFF !important;
+}
+.tfive-app-shell .tfive-sidebar nav button[aria-current="page"] svg { color: #FFFFFF !important; }
+html[data-theme="dark"] .tfive-app-shell .tfive-sidebar nav button[aria-current="page"] {
+  background: #E4E4E7 !important;
+  color: #18181B !important;
+}
+html[data-theme="dark"] .tfive-app-shell .tfive-sidebar nav button[aria-current="page"] svg { color: #18181B !important; }

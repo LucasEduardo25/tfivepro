@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import { 
   TrendingDown, TrendingUp, Camera, Activity, Eye, Printer, Share2, Layers, Trash2, Scale, Plus, X, Play, BookmarkPlus, Copy, Archive, Edit, RotateCcw, Dumbbell, Sparkles, FileText 
 } from 'lucide-react';
@@ -16,7 +16,7 @@ import { RoutinePDFModal } from '../routines/RoutinePDFModal';
 import { PhysicalAssessmentPDFModal } from '../assessments/PhysicalAssessmentPDFModal';
 import { AssessmentStudentPresentationModal } from '../assessments/AssessmentStudentPresentationModal';
 import { AssessmentStoryModal } from '../assessments/AssessmentStoryModal';
-import { ReportPDFModal } from '../reports/ReportPDFModal';
+const ReportPDFModal = lazy(() => import('../reports/ReportPDFModal').then(m => ({ default: m.ReportPDFModal })));
 
 
 import { ImportAssessmentPhotoModal } from '../assessments/ImportAssessmentPhotoModal';
@@ -30,7 +30,7 @@ import { EvolutionReportsTab } from '../reports/EvolutionReportsTab';
 import { useApp } from '../../context/AppContext';
 
 import { EvolutionPhotosGallery } from './EvolutionPhotosGallery';
-import { WorkoutStoryModal } from '../story/WorkoutStoryModal';
+const WorkoutStoryModal = lazy(() => import('../story/WorkoutStoryModal').then(m => ({ default: m.WorkoutStoryModal })));
 import { SessionSummaryViewModal } from '../workout/SessionSummaryViewModal';
 import { SaveRoutineAsTemplateModal } from '../templates/SaveRoutineAsTemplateModal';
 import { TemplateSelectorModal } from '../templates/TemplateSelectorModal';
@@ -441,7 +441,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
   }, [proposals, student.id, student.name, student.uuid, student.legacyId, students]);
 
   return (
-    <div className="space-y-6">
+    <div className="tfive-student-profile space-y-6">
       {/* Cabeçalho compacto do perfil */}
       <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -2387,22 +2387,26 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
 
       {/* PDF Report Generation Modal */}
       {showReportModal && (
-        <ReportPDFModal
-          student={student}
-          routines={studentRoutines}
-          sessions={studentSessions}
-          assessments={studentAssessments}
-          trainerProfile={trainerProfile}
-          onClose={() => setShowReportModal(false)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando relatório...</div>}>
+          <ReportPDFModal
+            student={student}
+            routines={studentRoutines}
+            sessions={studentSessions}
+            assessments={studentAssessments}
+            trainerProfile={trainerProfile}
+            onClose={() => setShowReportModal(false)}
+          />
+        </Suspense>
       )}
 
       {/* Workout Story Generator Modal */}
       {selectedStorySession && (
-        <WorkoutStoryModal
-          session={selectedStorySession}
-          onClose={() => setSelectedStorySession(null)}
-        />
+        <Suspense fallback={<div className="p-6 text-sm text-neutral-500">Preparando story...</div>}>
+          <WorkoutStoryModal
+            session={selectedStorySession}
+            onClose={() => setSelectedStorySession(null)}
+          />
+        </Suspense>
       )}
 
       {/* Session Summary View Modal (History Details with BodyMap) */}
