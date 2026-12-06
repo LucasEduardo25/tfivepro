@@ -1983,10 +1983,40 @@ export class SupabaseActivePlanRepository implements IActivePlanRepository {
   }
 
   async recordAuditLog(log: PlanAuditLog): Promise<PlanAuditLog> {
+    // A interface legada do app pode fornecer IDs como "plan-<uuid>".
+    // plan_audit_logs.active_plan_id referencia active_plans.id (UUID real),
+    // portanto resolvemos o identificador antes de gravar a auditoria.
+    let activePlanUuid = log.activePlanId;
+
+    if (!isUUID(activePlanUuid)) {
+      const { data: legacyPlan, error: legacyLookupError } = await fromTable('active_plans')
+        .select('id')
+        .eq('legacy_id', activePlanUuid)
+        .maybeSingle();
+
+      if (legacyLookupError) throw legacyLookupError;
+
+      if (legacyPlan?.id && isUUID(legacyPlan.id)) {
+        activePlanUuid = legacyPlan.id;
+      } else {
+        const { uuid: embeddedUuid } = ensureUUID(activePlanUuid);
+        const { data: uuidPlan, error: uuidLookupError } = await fromTable('active_plans')
+          .select('id')
+          .eq('id', embeddedUuid)
+          .maybeSingle();
+
+        if (uuidLookupError) throw uuidLookupError;
+        if (!uuidPlan?.id || !isUUID(uuidPlan.id)) {
+          throw new Error('Não foi possível localizar o plano ativo para registrar a auditoria. O histórico não foi gravado.');
+        }
+        activePlanUuid = uuidPlan.id;
+      }
+    }
+
     const { data, error } = await fromTable('plan_audit_logs')
       .insert({
         id: generateUUID(),
-        active_plan_id: log.activePlanId,
+        active_plan_id: activePlanUuid,
         event_type: log.eventType,
         description: log.description,
         details: (log.details as unknown as Record<string, unknown>) || null,
@@ -1997,6 +2027,7 @@ export class SupabaseActivePlanRepository implements IActivePlanRepository {
     if (error) throw error;
     return {
       ...log,
+      activePlanId: activePlanUuid,
       id: data?.id || generateUUID(),
     };
   }
