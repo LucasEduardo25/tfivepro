@@ -282,6 +282,7 @@ export const ProposalEditorView: React.FC<ProposalEditorViewProps> = ({
   const [newBenefitInput, setNewBenefitInput] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
+  const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
 
   // Synchronized Pricing Updater (NEVER overridden by useEffect)
   const updatePricing = (
@@ -563,12 +564,21 @@ export const ProposalEditorView: React.FC<ProposalEditorViewProps> = ({
     }
     try {
       setIsSaving(true);
+      setSaveErrorMessage(null);
+      setSaveSuccessMessage(null);
       const proposal = buildProposalObject();
       await onSave(proposal);
       setSaveSuccessMessage('Proposta salva com sucesso!');
       setTimeout(() => setSaveSuccessMessage(null), 3000);
     } catch (err) {
       console.error('Falha ao salvar proposta:', err);
+      const rawMessage = err instanceof Error ? err.message : '';
+      const friendlyMessage = /uuid|invalid input syntax/i.test(rawMessage)
+        ? 'Não foi possível concluir o registro vinculado a esta proposta. Os dados preenchidos foram preservados. Tente novamente; se persistir, contate o suporte.'
+        : rawMessage
+          ? `Não foi possível salvar a proposta: ${rawMessage}`
+          : 'Não foi possível salvar a proposta. Verifique sua conexão e tente novamente.';
+      setSaveErrorMessage(friendlyMessage);
     } finally {
       setIsSaving(false);
     }
@@ -687,6 +697,13 @@ export const ProposalEditorView: React.FC<ProposalEditorViewProps> = ({
         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-bold flex items-center gap-2 animate-fadeIn">
           <CheckCircle2 className="w-5 h-5" />
           <span>{saveSuccessMessage}</span>
+        </div>
+      )}
+
+      {saveErrorMessage && (
+        <div role="alert" aria-live="assertive" className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm font-semibold flex items-start gap-2 animate-fadeIn">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <span>{saveErrorMessage}</span>
         </div>
       )}
 
