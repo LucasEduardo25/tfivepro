@@ -702,7 +702,7 @@ export const ProposalEditorView: React.FC<ProposalEditorViewProps> = ({
 
       {saveErrorMessage && (
         <div role="alert" aria-live="assertive" className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm font-semibold flex items-start gap-2 animate-fadeIn">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{saveErrorMessage}</span>
         </div>
       )}
