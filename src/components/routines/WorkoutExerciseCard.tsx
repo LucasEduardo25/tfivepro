@@ -208,7 +208,7 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                 disabled={(exercise.targetSets || 3) <= 1}
                 onClick={() => onUpdateProp('targetSets', Math.max(1, (exercise.targetSets || 3) - 1))}
                 aria-label="Diminuir séries"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F8F9FA] hover:bg-[#27272A] active:bg-[#F3F4F6] disabled:opacity-80 disabled:cursor-not-allowed text-white flex items-center justify-center transition-all border border-[#E5E7EB]/70 shrink-0"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F8F9FA] hover:bg-[#27272A] active:bg-[#F3F4F6] disabled:opacity-80 disabled:cursor-not-allowed text-[#1F2937] flex items-center justify-center transition-all border border-[#E5E7EB]/70 shrink-0"
               >
                 <Minus className="w-3 h-3 text-[#4B5563] hover:text-white" />
               </button>
