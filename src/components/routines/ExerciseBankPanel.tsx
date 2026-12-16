@@ -174,7 +174,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
 
   return (
     <div className={`flex flex-col h-full bg-white text-[#1F2937] select-none ${
-      isDrawer ? 'w-full max-w-md' : 'w-full'
+      'w-full'
     }`}>
       
       {/* PANEL HEADER */}
