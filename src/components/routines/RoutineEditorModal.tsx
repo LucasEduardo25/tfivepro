@@ -848,8 +848,10 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
       onSaved(routineToSave);
       onClose();
     } catch (err) {
-      console.error('Error saving routine:', err);
-      setValidationError('Erro ao salvar rotina. Verifique os dados e tente novamente.');
+      console.error('Error saving routine or integrated cycle:', err);
+      setValidationError(lastSavedRoutineSignatureRef.current
+        ? 'A rotina já foi salva, mas houve uma falha ao salvar o ciclo. Confira a conexão e tente novamente; a rotina não será duplicada.'
+        : 'Erro ao salvar rotina. Verifique os dados e tente novamente.');
       setSaveStatusText('offline');
     } finally {
       setIsSaving(false);
@@ -857,12 +859,6 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
   };
 
   const totalExercisesInRoutine = workouts.reduce((sum, w) => sum + w.exercises.length, 0);
-
-  const cycleRoutines = useMemo(() => {
-    const savedStudentRoutines = (routines || []).filter(routine => routine.studentId === student.id);
-    const merged = [...savedStudentRoutines.filter(routine => routine.id !== currentRoutineForTemplate.id), currentRoutineForTemplate];
-    return merged;
-  }, [routines, student.id, currentRoutineForTemplate]);
 
   // Current routine object for template saving
   const currentRoutineForTemplate: WorkoutRoutine = useMemo(() => ({
@@ -880,6 +876,11 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   }), [routineToEdit, initialNormalized.id, student.id, title, objective, notes, workouts]);
+
+  const cycleRoutines = useMemo(() => {
+    const savedStudentRoutines = (routines || []).filter(routine => routine.studentId === student.id);
+    return [currentRoutineForTemplate, ...savedStudentRoutines.filter(routine => routine.id !== currentRoutineForTemplate.id)];
+  }, [routines, student.id, currentRoutineForTemplate]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-0 sm:p-2 md:p-3 overflow-hidden animate-in fade-in duration-200">
@@ -984,6 +985,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         {/* ========================================================
             PORTRAIT / MOBILE TOP BAR: A/B/C/D QUICK TABS
            ======================================================== */}
+        {activeStep === 2 && (
         <div className="lg:hidden px-3 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
           {workouts.map((w, idx) => {
             const isActive = activeTab === w.id;
@@ -1018,6 +1020,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
             <span>+ Treino</span>
           </button>
         </div>
+        )}
 
         {/* ========================================================
             3-COLUMN WORKSPACE (TABLET LANDSCAPE & DESKTOP)
@@ -1212,6 +1215,13 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
                               <option key={block.id} value={block.id}>{block.order}. {block.name} · {block.durationWeeks} sem.</option>
                             ))}
                           </select>
+                          <button
+                            type="button"
+                            onClick={() => setShowIntegratedCycleEditor(true)}
+                            className="text-xs font-semibold text-[#374151] hover:text-[#111827] underline underline-offset-2"
+                          >
+                            Editar estrutura e duração do ciclo
+                          </button>
                           {selectedCycle.blocks.find(block => block.id === selectedBlockId)?.routineId && selectedCycle.blocks.find(block => block.id === selectedBlockId)?.routineId !== currentRoutineForTemplate.id && (
                             <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Este bloco já possui outra rotina associada. Ao salvar, o vínculo será atualizado e o histórico da alteração será preservado.</p>
                           )}
@@ -1231,7 +1241,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
                           <p className="text-xs font-bold text-[#1F2937]">{cycleDraft.name}</p>
                           <p className="text-xs text-[#6B7280] mt-1">{cycleDraft.totalWeeks} semanas · {cycleDraft.blocks.length} blocos · início {cycleDraft.startDate}</p>
                         </div>
-                        <badge className="text-[10px] px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Configurado</badge>
+                        <span className="text-[10px] px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Configurado</span>
                       </div>
                       <div className="space-y-2">
                         {cycleDraft.blocks.map((block, index) => (
