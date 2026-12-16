@@ -986,46 +986,6 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         </div>
 
         {/* ========================================================
-            PORTRAIT / MOBILE TOP BAR: A/B/C/D QUICK TABS
-           ======================================================== */}
-        {activeStep === 2 && (
-        <div className="lg:hidden px-3 py-2 bg-[#F8F9FA] border-b border-[#E5E7EB] flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
-          {workouts.map((w, idx) => {
-            const isActive = activeTab === w.id;
-            return (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => setActiveTab(w.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 ${
-                  isActive
-                    ? 'bg-[#374151] text-white shadow-sm'
-                    : 'bg-white text-[#4B5563] border border-[#E5E7EB]'
-                }`}
-              >
-                <span className="font-mono-nums">{w.letter || String.fromCharCode(65 + idx)}</span>
-                <span className="text-[10px] font-normal opacity-80 truncate max-w-[100px]">{w.name}</span>
-                <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold ${
-                  isActive ? 'bg-black/30 text-white' : 'bg-white text-[#4B5563]'
-                }`}>
-                  {w.exercises.length}
-                </span>
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={handleAddWorkout}
-            className="px-2.5 py-1.5 rounded-xl bg-white text-[#374151] border border-dashed border-[#374151]/40 text-xs font-bold flex items-center gap-1 shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>+ Treino</span>
-          </button>
-        </div>
-        )}
-
-        {/* ========================================================
             3-COLUMN WORKSPACE (TABLET LANDSCAPE & DESKTOP)
            ======================================================== */}
         {/* Guided workflow progress */}
@@ -1296,11 +1256,78 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
               <AlertCircle className="w-4 h-4 shrink-0" />{validationError}
             </div>
           )}
+          {/* WORKOUT SWITCHER — horizontal, compact and available on every screen */}
+          <div className="px-4 sm:px-6 py-3 bg-white border-b border-[#E5E7EB] shrink-0">
+            <div className="flex items-center justify-between gap-3 mb-2.5">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9CA3AF]">Montagem da rotina</p>
+                <p className="text-xs text-[#4B5563] mt-0.5">{workouts.length} treinos <span className="mx-1 text-[#D1D5DB]">·</span> {totalExercisesInRoutine} exercícios prescritos</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsBankPanelOpen(value => !value);
+                    if (window.innerWidth < 1024) setIsMobileDrawerOpen(true);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#374151] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Banco de exercícios</span>
+                  <span className="sm:hidden">Exercícios</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddWorkout}
+                  className="px-3 py-2 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Novo treino</span>
+                </button>
+              </div>
+            </div>
+            <div className="flex items-stretch gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <button
+                type="button"
+                onClick={() => setActiveTab('overview')}
+                className={`min-w-[112px] px-3 py-2.5 rounded-xl border text-left shrink-0 transition-all ${
+                  activeTab === 'overview'
+                    ? 'bg-[#1F2937] border-[#1F2937] text-white shadow-sm'
+                    : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#4B5563] hover:border-[#9CA3AF]'
+                }`}
+              >
+                <span className="block text-xs font-bold">Visão geral</span>
+                <span className={`block text-[10px] mt-1 ${activeTab === 'overview' ? 'text-white/70' : 'text-[#9CA3AF]'}`}>Todos os treinos</span>
+              </button>
+              {workouts.map((w, idx) => {
+                const isActive = activeTab === w.id;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => setActiveTab(w.id)}
+                    className={`min-w-[138px] max-w-[190px] px-3 py-2.5 rounded-xl border text-left shrink-0 transition-all ${
+                      isActive
+                        ? 'bg-[#F3F4F6] border-[#6B7280] ring-1 ring-[#6B7280]/20'
+                        : 'bg-white border-[#E5E7EB] hover:border-[#9CA3AF]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${isActive ? 'bg-[#1F2937] text-white' : 'bg-[#F3F4F6] text-[#374151]'}`}>
+                        {w.letter || String.fromCharCode(65 + idx)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-[#1F2937] truncate">{w.name || `Treino ${w.letter}`}</span>
+                        <span className="block text-[10px] text-[#9CA3AF] mt-0.5">{w.exercises.length} {w.exercises.length === 1 ? 'exercício' : 'exercícios'}</span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
-          
-          {/* ========================================================
-              COLUMN 1: TREINOS (A, B, C, D...) & ROTINA META (250px-280px)
-             ======================================================== */}
           <div className="hidden lg:flex w-64 xl:w-72 bg-[#F8F9FA] border-r border-[#E5E7EB] p-4 flex-col justify-between overflow-y-auto shrink-0 gap-4">
             
             <div className="space-y-4">
@@ -1393,16 +1420,15 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
           </div>
 
-          {/* ========================================================
-              COLUMN 2: TREINO SELECIONADO & PRESCRIÇÃO (FLEX-1)
-             ======================================================== */}
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 bg-white min-w-0">
+          {/* MAIN EDITOR + OPTIONAL EXERCISE BANK */}
+          <div className="flex-1 flex flex-row min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-[#F8F9FA] min-w-0">
             
             {/* TAB CONTENT: VISÃO GERAL */}
             {activeTab === 'overview' && (
               <div className="bg-white border border-[#E5E7EB] rounded-3xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                     <Layers className="w-4 h-4 text-[#374151]" />
                     <span>Estrutura Completa da Rotina</span>
                   </h3>
@@ -1424,7 +1450,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
                             <span className="w-6 h-6 rounded-lg bg-[#374151]/20 text-[#374151] font-black text-xs flex items-center justify-center">
                               {w.letter}
                             </span>
-                            <span className="text-xs font-bold text-white group-hover:text-[#374151] transition-colors">
+                            <span className="text-xs font-bold text-[#1F2937] group-hover:text-[#374151] transition-colors">
                               {w.name}
                             </span>
                           </div>
@@ -1614,7 +1640,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
                       <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center mx-auto text-[#4B5563]">
                         <Dumbbell className="w-6 h-6 opacity-90" />
                       </div>
-                      <h4 className="text-sm font-bold text-white">
+                      <h4 className="text-sm font-bold text-[#1F2937]">
                         Treino {currentWorkout.letter} está vazio
                       </h4>
                       <p className="text-xs text-[#4B5563] max-w-sm mx-auto">
@@ -1841,9 +1867,8 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
           </div>
 
-          {/* ========================================================
-              COLUMN 3: BANCO DE EXERCÍCIOS LATERAL (TABLET LANDSCAPE)
-             ======================================================== */}
+          {/* EXERCISE BANK — contextual side panel */}
+          
           {isBankPanelOpen && (
             <div className="hidden lg:flex w-80 xl:w-96 border-l border-[#E5E7EB] shrink-0 h-full overflow-hidden">
               <ExerciseBankPanel
@@ -1859,7 +1884,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
               />
             </div>
           )}
-
+          </div>
           </div>
         </div>
         )}
