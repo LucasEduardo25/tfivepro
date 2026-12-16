@@ -89,20 +89,20 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
       <div className="bg-[#121212] border border-[#27272A] rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] border border-[#374151]/20 flex items-center justify-center text-[#374151] shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] border border-[#374151]/20 flex items-center justify-center text-zinc-300 shrink-0">
               <Layers className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#4B5563] bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-700">
+                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-300 bg-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-700">
                   Periodização
                 </span>
-                <span className="text-xs text-[#4B5563]">Nenhum ciclo ativo</span>
+                <span className="text-xs text-zinc-300">Nenhum ciclo ativo</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold font-display text-white">
                 Acompanhamento por Ciclos & Blocos
               </h3>
-              <p className="text-xs text-[#4B5563] mt-0.5">
+              <p className="text-xs text-zinc-300 mt-0.5">
                 Estruture a periodização de {student.name} em blocos e semanas vinculados às rotinas existentes.
               </p>
             </div>
@@ -132,7 +132,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
                 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                 : currentCycle.status === 'planned'
                 ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
-                : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                : 'bg-zinc-800 text-zinc-300 border border-zinc-700'
             }`}>
               {currentCycle.status === 'current' ? 'Ciclo Atual' : currentCycle.status === 'planned' ? 'Ciclo Planejado' : 'Ciclo Concluído'}
             </span>
@@ -143,7 +143,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
               </span>
             )}
 
-            <span className="text-[11px] text-[#4B5563]">
+            <span className="text-[11px] text-zinc-300">
               Início: {formatDateBr(currentCycle.startDate)} • {currentCycle.totalWeeks} semanas totais
             </span>
           </div>
@@ -157,7 +157,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => onEditCycle(currentCycle)}
-            className="px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#4B5563] hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
             title="Editar parâmetros do ciclo"
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -169,7 +169,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
             className="px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
             title="Planejar ou criar outro ciclo"
           >
-            <Plus className="w-3.5 h-3.5 text-[#374151]" />
+            <Plus className="w-3.5 h-3.5 text-zinc-300" />
             <span>+ Novo Ciclo</span>
           </button>
         </div>
@@ -181,16 +181,16 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         {/* 1. BLOCO ATUAL */}
         <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563]">
+            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300">
               Bloco Atual
             </span>
-            <Layers className="w-4 h-4 text-[#374151]" />
+            <Layers className="w-4 h-4 text-zinc-300" />
           </div>
           <div>
             <div className="text-base font-black font-display text-white truncate">
               {currentBlock?.name || 'Fase Geral'}
             </div>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
+            <p className="text-[11px] text-zinc-300 mt-0.5">
               {currentBlock ? `${formatDateShortBr(currentBlock.startDate)} a ${formatDateShortBr(currentBlock.endDate)}` : '-'}
             </p>
           </div>
@@ -199,7 +199,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         {/* 2. SEMANA DO BLOCO */}
         <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563]">
+            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300">
               Semana do Bloco
             </span>
             <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
@@ -211,11 +211,11 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
               <span className="text-2xl font-black font-display text-white">
                 Semana {metrics?.currentBlockWeek || 1}
               </span>
-              <span className="text-xs text-zinc-400 font-bold">
+              <span className="text-xs text-zinc-300 font-bold">
                 de {metrics?.totalBlockWeeks || currentBlock?.durationWeeks || 4}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
+            <p className="text-[11px] text-zinc-300 mt-0.5">
               {metrics?.daysRemainingInBlock !== undefined ? (
                 metrics.daysRemainingInBlock > 0 
                   ? `${metrics.daysRemainingInBlock} dias restantes no bloco`
@@ -228,7 +228,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         {/* 3. SEMANA DO CICLO */}
         <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563]">
+            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300">
               Semana do Ciclo
             </span>
             <span className="text-[10px] font-black uppercase text-[#374151] bg-[#F3F4F6] px-2 py-0.5 rounded-full">
@@ -240,11 +240,11 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
               <span className="text-2xl font-black font-display text-white">
                 Semana {metrics?.currentCycleWeek || 1}
               </span>
-              <span className="text-xs text-zinc-400 font-bold">
+              <span className="text-xs text-zinc-300 font-bold">
                 de {metrics?.totalCycleWeeks || currentCycle.totalWeeks}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
+            <p className="text-[11px] text-zinc-300 mt-0.5">
               Progresso do macrociclo planejado
             </p>
           </div>
@@ -253,7 +253,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         {/* 4. PRÓXIMA REAVALIAÇÃO */}
         <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563]">
+            <span className="text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300">
               Próxima Reavaliação
             </span>
             <Calendar className="w-4 h-4 text-amber-400" />
@@ -276,8 +276,8 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
               </>
             ) : (
               <>
-                <div className="text-xs text-[#4B5563]">Data não agendada</div>
-                <p className="text-[11px] text-zinc-400 mt-0.5">Ao final do ciclo</p>
+                <div className="text-xs text-zinc-300">Data não agendada</div>
+                <p className="text-[11px] text-zinc-300 mt-0.5">Ao final do ciclo</p>
               </>
             )}
           </div>
@@ -289,13 +289,13 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-bold font-display uppercase tracking-wider text-[#4B5563]">
+            <span className="font-bold font-display uppercase tracking-wider text-zinc-300">
               Progresso do Ciclo
             </span>
             <span className="font-black text-white">{metrics?.percentComplete || 0}%</span>
           </div>
 
-          <div className="text-[11px] text-zinc-400">
+          <div className="text-[11px] text-zinc-300">
             {currentCycle.blocks.length} {currentCycle.blocks.length === 1 ? 'bloco' : 'blocos de periodização'}
           </div>
         </div>
@@ -334,12 +334,12 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         </div>
 
         {/* Labels under blocks */}
-        <div className="flex justify-between items-center text-[10px] text-zinc-400 pt-0.5">
+        <div className="flex justify-between items-center text-[10px] text-zinc-300 pt-0.5">
           {currentCycle.blocks.map((b, idx) => (
             <span 
               key={b.id} 
               className={`truncate max-w-[120px] ${
-                (metrics?.currentBlockIndex ?? 0) === idx ? 'text-[#374151] font-bold' : ''
+                (metrics?.currentBlockIndex ?? 0) === idx ? 'text-zinc-300 font-bold' : ''
               }`}
             >
               {b.name} ({b.durationWeeks}s)
@@ -353,12 +353,12 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
         
         {/* Routine Info */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] text-zinc-300 border border-[#E5E7EB] flex items-center justify-center shrink-0">
             <Dumbbell className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563]">
+              <span className="text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300">
                 Rotina Associada ao Bloco Atual:
               </span>
             </div>
@@ -403,7 +403,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
           {currentBlock && (
             <button
               onClick={() => setShowExtendModal(true)}
-              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-[#4B5563] hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
               title="Adicionar semanas a este bloco"
             >
               <Clock className="w-3.5 h-3.5 text-amber-400" />
@@ -415,7 +415,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
           {currentBlock && (
             <button
               onClick={() => setShowChangeRoutineModal(true)}
-              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-[#4B5563] hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
               title="Substituir rotina vinculada ao bloco atual"
             >
               <RefreshCw className="w-3.5 h-3.5 text-blue-400" />
@@ -427,7 +427,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
           {currentCycle.status === 'current' && (
             <button
               onClick={() => setShowConfirmComplete(true)}
-              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-[#4B5563] hover:text-emerald-400 text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-emerald-400 text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
               title="Marcar ciclo como concluído"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -448,7 +448,7 @@ export const CycleDashboardCard: React.FC<CycleDashboardCardProps> = ({
               <h4 className="text-base font-bold font-display text-white">
                 Concluir este Ciclo de Treinamento?
               </h4>
-              <p className="text-xs text-[#4B5563] mt-1">
+              <p className="text-xs text-zinc-300 mt-1">
                 O ciclo "{currentCycle.name}" será marcado como concluído e arquivado no histórico do aluno.
               </p>
             </div>
