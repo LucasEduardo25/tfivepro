@@ -714,6 +714,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
   const handleSaveAll = async () => {
     if (!title.trim()) {
       setValidationError('Informe o nome da rotina (ex: Hipertrofia ABC).');
+      setActiveStep(1);
       return;
     }
 
@@ -745,6 +746,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
     setIsSaving(true);
     setValidationError(null);
     setSaveStatusText('saving');
+    let routineWasPersisted = false;
 
     try {
       const routineId = routineToEdit?.id || initialNormalized.id;
@@ -790,6 +792,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         await saveRoutine(routineToSave);
         lastSavedRoutineSignatureRef.current = routineSignature;
       }
+      routineWasPersisted = true;
 
       let cycleToPersist: TrainingCycle | null = null;
 
@@ -849,7 +852,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Error saving routine or integrated cycle:', err);
-      setValidationError(lastSavedRoutineSignatureRef.current
+      setValidationError(routineWasPersisted
         ? 'A rotina já foi salva, mas houve uma falha ao salvar o ciclo. Confira a conexão e tente novamente; a rotina não será duplicada.'
         : 'Erro ao salvar rotina. Verifique os dados e tente novamente.');
       setSaveStatusText('offline');
@@ -1234,6 +1237,11 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
               {cycleMode === 'new' && (
                 <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3">
+                  {studentCycles.some(cycle => cycle.status === 'current') && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+                      Este aluno já possui um ciclo atual. Se o novo ciclo for salvo com status “Atual”, a regra do TFIVE PRO concluirá automaticamente o ciclo atual anterior. Você pode escolher “Planejado” no editor para evitar essa transição agora.
+                    </div>
+                  )}
                   {cycleDraft ? (
                     <>
                       <div className="flex items-start justify-between gap-3">
