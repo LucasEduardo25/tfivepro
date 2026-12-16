@@ -348,8 +348,8 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
                 onClick={() => handleAdd(ex)}
                 className={`w-full p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer group select-none ${
                   isJustAdded
-                    ? 'bg-emerald-950/40 border-emerald-500/60 shadow-md shadow-emerald-900/20'
-                    : 'bg-[#141418] hover:bg-[#18181C] border-[#E5E7EB] hover:border-[#D1D5DB]'
+                    ? 'bg-emerald-50 border-emerald-300 shadow-sm'
+                    : 'bg-white hover:bg-[#F8FAFC] border-[#E5E7EB] hover:border-[#9CA3AF]'
                 }`}
               >
                 {/* Exercise Info */}
@@ -417,8 +417,8 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
                       }}
                       className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
                         isJustAdded
-                          ? 'bg-emerald-500 text-[#1F2937] scale-110 shadow-md shadow-emerald-500/30'
-                          : 'bg-[#F8F9FA] group-hover:bg-[#374151] text-[#4B5563] group-hover:text-[#1F2937] border border-[#E5E7EB]'
+                          ? 'bg-emerald-500 text-emerald-950 scale-110 shadow-md shadow-emerald-500/30'
+                          : 'bg-[#F8F9FA] group-hover:bg-[#374151] text-[#4B5563] group-hover:text-white border border-[#E5E7EB]'
                       }`}
                       title="Adicionar ao treino atual"
                     >
