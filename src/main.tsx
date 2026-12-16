@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './components/students/student-training-workspace.css';
 import { recordSanitizedError } from './services/errorLogService';
 
 // Captura erros de inicialização sem interromper a montagem do aplicativo.

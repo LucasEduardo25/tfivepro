@@ -1,0 +1,78 @@
+/*
+ * TFIVE PRO — student training workspace
+ * Unifies legacy dark routine/cycle surfaces with the current white/graphite profile.
+ * Presentation only: no data, persistence, or Supabase behavior is changed.
+ */
+
+.tfive-student-profile [class~="bg-[#121212]"] {
+  background-color: #ffffff !important;
+  border-color: #e5e7eb !important;
+}
+
+.tfive-student-profile [class~="bg-[#18181B]"] {
+  background-color: #f8f9fa !important;
+  border-color: #e5e7eb !important;
+}
+
+.tfive-student-profile [class~="bg-zinc-800"] {
+  background-color: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+}
+
+.tfive-student-profile [class~="border-[#27272A]"] {
+  border-color: #e5e7eb !important;
+}
+
+.tfive-student-profile [class~="text-white"],
+.tfive-student-profile [class~="text-zinc-100"],
+.tfive-student-profile [class~="text-zinc-200"] {
+  color: #1f2937 !important;
+}
+
+.tfive-student-profile [class~="text-zinc-300"],
+.tfive-student-profile [class~="text-zinc-400"],
+.tfive-student-profile [class~="text-zinc-500"] {
+  color: #6b7280 !important;
+}
+
+/* Keep primary graphite actions and their labels high-contrast. */
+.tfive-student-profile button[class~="bg-[#374151]"],
+.tfive-student-profile button[class~="bg-[#1F2937]"] {
+  color: #ffffff !important;
+}
+
+.tfive-student-profile button[class~="bg-[#374151]"] .text-white,
+.tfive-student-profile button[class~="bg-[#1F2937]"] .text-white {
+  color: #ffffff !important;
+}
+
+/* Secondary actions become neutral on the light profile surface. */
+.tfive-student-profile button[class~="hover:bg-[#27272A]"]:hover {
+  background-color: #e5e7eb !important;
+  color: #1f2937 !important;
+}
+
+/* Cycle editor form controls: clear boundaries and readable focus state. */
+.tfive-student-profile input,
+.tfive-student-profile select,
+.tfive-student-profile textarea {
+  color-scheme: light;
+}
+
+.tfive-student-profile input:focus,
+.tfive-student-profile select:focus,
+.tfive-student-profile textarea:focus {
+  outline-color: #6b7280;
+}
+
+/* Routine editor workspace: preserve the full-screen editor while improving touch use. */
+.tfive-student-profile [class*="sm:h-[96vh]"] {
+  min-height: min(720px, 96dvh);
+}
+
+@media (max-width: 640px) {
+  .tfive-student-profile [class*="sm:h-[96vh]"] {
+    border-radius: 0;
+    min-height: 100dvh;
+  }
+}
