@@ -963,16 +963,6 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
               <span>Salvar Modelo</span>
             </button>
 
-            {/* Toggle Exercise Bank Panel (Landscape/Desktop) */}
-            <button
-              type="button"
-              onClick={() => setIsBankPanelOpen(!isBankPanelOpen)}
-              className="hidden lg:flex p-2 rounded-xl bg-white hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB] transition-colors"
-              title={isBankPanelOpen ? 'Recolher banco de exercícios' : 'Expandir banco de exercícios'}
-            >
-              {isBankPanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4 text-[#374151]" />}
-            </button>
-
             {/* Close Button */}
             <button
               type="button"
@@ -1266,15 +1256,11 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsBankPanelOpen(value => !value);
-                    if (window.innerWidth < 1024) setIsMobileDrawerOpen(true);
-                  }}
-                  className="px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#374151] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                  onClick={() => setIsMobileDrawerOpen(true)}
+                  className="px-3 py-2 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
                 >
-                  <Search className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Banco de exercícios</span>
-                  <span className="sm:hidden">Exercícios</span>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Adicionar exercício</span>
                 </button>
                 <button
                   type="button"
@@ -1869,7 +1855,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
           {/* EXERCISE BANK — contextual side panel */}
           
-          {isBankPanelOpen && (
+          {false && isBankPanelOpen && (
             <div className="hidden lg:flex w-80 xl:w-96 border-l border-[#E5E7EB] shrink-0 h-full overflow-hidden">
               <ExerciseBankPanel
                 exercises={exercises}
@@ -1952,17 +1938,23 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
           PORTRAIT / MOBILE OVERLAY DRAWER FOR EXERCISE BANK
          ======================================================== */}
       {isMobileDrawerOpen && (
-        <div className="lg:hidden fixed inset-0 z-60 bg-black/85 backdrop-blur-sm flex justify-end animate-in fade-in duration-150">
-          <div className="w-full max-w-md h-full bg-[#F8F9FA] shadow-2xl border-l border-[#E5E7EB] flex flex-col animate-in slide-in-from-right duration-200">
+        <div className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-150">
+          <div className="w-full max-w-5xl h-[92vh] max-h-[900px] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
             <ExerciseBankPanel
               exercises={exercises}
               student={student}
               sessions={sessions}
               currentWorkoutLetter={currentWorkout?.letter || 'A'}
-              onAddExercise={ex => handleAddExerciseToCurrentWorkout(ex)}
+              onAddExercise={ex => {
+                handleAddExerciseToCurrentWorkout(ex);
+                setIsMobileDrawerOpen(false);
+              }}
               isReplaceMode={Boolean(replaceTargetExercise)}
               replaceTargetName={replaceTargetExercise?.exerciseName}
-              onSelectForReplace={handleSelectReplacementFromBank}
+              onSelectForReplace={exercise => {
+                handleSelectReplacementFromBank(exercise);
+                setIsMobileDrawerOpen(false);
+              }}
               onCancelReplace={() => {
                 setReplaceTargetExercise(null);
                 setIsMobileDrawerOpen(false);
