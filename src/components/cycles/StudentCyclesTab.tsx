@@ -112,10 +112,10 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base sm:text-lg font-bold font-display text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#374151]" />
+                <Layers className="w-4 h-4 text-zinc-300" />
                 <span>Estrutura de Blocos do Ciclo</span>
               </h3>
-              <p className="text-xs text-[#4B5563] mt-0.5">
+              <p className="text-xs text-zinc-300 mt-0.5">
                 Detalhamento dos períodos, objetivos e rotinas associadas
               </p>
             </div>
@@ -124,7 +124,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
               onClick={() => handleOpenEditModal(currentCycle)}
               className="px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white text-xs font-bold font-display uppercase tracking-wider transition-all flex items-center gap-1.5"
             >
-              <Edit3 className="w-3.5 h-3.5 text-[#374151]" />
+              <Edit3 className="w-3.5 h-3.5 text-zinc-300" />
               <span>Editar Blocos</span>
             </button>
           </div>
@@ -149,7 +149,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                       <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                         isCurrent 
                           ? 'bg-[#374151] text-white' 
-                          : 'bg-zinc-800 text-zinc-400'
+                          : 'bg-zinc-800 text-zinc-300'
                       }`}>
                         {isCurrent ? 'Bloco Atual' : `Bloco ${idx + 1}`}
                       </span>
@@ -163,7 +163,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                       {block.name}
                     </h4>
 
-                    <p className="text-[11px] text-zinc-400">
+                    <p className="text-[11px] text-zinc-300">
                       {formatDateBr(block.startDate)} a {formatDateBr(block.endDate)}
                     </p>
                   </div>
@@ -171,7 +171,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                   {/* Associated routine badge */}
                   <div className="pt-2 border-t border-[#27272A]">
                     <div className="flex items-center gap-2 text-xs">
-                      <Dumbbell className="w-3.5 h-3.5 text-[#374151] shrink-0" />
+                      <Dumbbell className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                       <span className="truncate text-white font-medium">
                         {routine?.title || block.routineTitleSnapshot || 'Sem rotina vinculada'}
                       </span>
@@ -179,7 +179,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
 
                     {/* Routine change history badge if present */}
                     {block.routineHistory && block.routineHistory.length > 0 && (
-                      <div className="text-[10px] text-zinc-400 mt-1 flex items-center gap-1">
+                      <div className="text-[10px] text-zinc-300 mt-1 flex items-center gap-1">
                         <History className="w-3 h-3 text-amber-400" />
                         <span>Rotina atualizada em {formatDateBr(block.routineHistory[block.routineHistory.length - 1].date)}</span>
                       </div>
@@ -197,10 +197,10 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base sm:text-lg font-bold font-display text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-[#374151]" />
+              <History className="w-4 h-4 text-zinc-300" />
               <span>Histórico de Ciclos ({studentCycles.length})</span>
             </h3>
-            <p className="text-xs text-[#4B5563] mt-0.5">
+            <p className="text-xs text-zinc-300 mt-0.5">
               Registro completo de todas as fases e planejamentos de {student.name}
             </p>
           </div>
@@ -231,7 +231,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : cycle.status === 'planned'
                           ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
-                          : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                          : 'bg-zinc-800 text-zinc-300 border border-zinc-700'
                       }`}>
                         {cycle.status === 'current' ? 'Atual' : cycle.status === 'planned' ? 'Planejado' : 'Concluído'}
                       </span>
@@ -242,7 +242,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                         </span>
                       )}
 
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-[11px] text-zinc-300">
                         {formatDateBr(cycle.startDate)} • {cycle.totalWeeks} semanas • {cycle.blocks?.length || 0} blocos
                       </span>
                     </div>
@@ -252,7 +252,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
                     </h4>
 
                     {cycle.notes && (
-                      <p className="text-xs text-zinc-400 line-clamp-1 mt-0.5">
+                      <p className="text-xs text-zinc-300 line-clamp-1 mt-0.5">
                         {cycle.notes}
                       </p>
                     )}
@@ -271,7 +271,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
 
                     <button
                       onClick={() => handleDuplicate(cycle)}
-                      className="p-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-400 hover:text-white transition-all"
+                      className="p-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white transition-all"
                       title="Duplicar ciclo como base para novo planejamento"
                     >
                       <Copy className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
 
                     <button
                       onClick={() => handleOpenEditModal(cycle)}
-                      className="p-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-400 hover:text-white transition-all"
+                      className="p-2 rounded-xl bg-[#121212] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white transition-all"
                       title="Editar ciclo"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -287,7 +287,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
 
                     <button
                       onClick={() => handleDeleteCycle(cycle.id)}
-                      className="p-2 rounded-xl bg-[#121212] hover:bg-rose-500/10 border border-[#27272A] hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-all"
+                      className="p-2 rounded-xl bg-[#121212] hover:bg-rose-500/10 border border-[#27272A] hover:border-rose-500/30 text-zinc-300 hover:text-rose-400 transition-all"
                       title="Excluir ciclo"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export const StudentCyclesTab: React.FC<StudentCyclesTabProps> = ({
           <div className="p-8 rounded-2xl bg-[#18181B] border border-[#27272A] text-center space-y-2">
             <Layers className="w-8 h-8 text-zinc-500 mx-auto" />
             <p className="text-sm font-bold text-white">Nenhum ciclo cadastrado ainda</p>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-zinc-300">
               Crie o primeiro ciclo para planejar semanas, blocos e rotinas associadas.
             </p>
           </div>
