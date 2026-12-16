@@ -967,7 +967,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-[#27272A]/70 hover:bg-[#27272A] text-[#4B5563] hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-[#27272A]/70 hover:bg-[#27272A] text-zinc-200 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1320,7 +1320,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
               
               {/* Validation Alert */}
               {validationError && (
-                <div className="p-3 rounded-2xl bg-[#374151]/15 border border-[#374151]/40 flex items-center gap-2 text-xs text-white">
+                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-xs text-rose-700">
                   <AlertCircle className="w-4 h-4 text-[#374151] shrink-0" />
                   <span className="text-[11px] leading-tight">{validationError}</span>
                 </div>
