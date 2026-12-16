@@ -34,7 +34,10 @@ import {
   Wifi,
   CloudCheck,
   RefreshCw,
-  SlidersHorizontal
+  SlidersHorizontal,
+  CalendarDays,
+  ChevronRight,
+  CheckCircle2
 } from 'lucide-react';
 import { 
   Exercise, 
@@ -45,7 +48,8 @@ import {
   WorkoutRoutine,
   PrescriptionType,
   ExerciseGroupType,
-  WorkoutTemplate
+  WorkoutTemplate,
+  TrainingCycle
 } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { generateId, normalizeWorkoutRoutine } from '../../db/indexedDB';
@@ -56,6 +60,7 @@ import { StudentExerciseHistoryModal } from './StudentExerciseHistoryModal';
 import { ReplaceExerciseModal } from './ReplaceExerciseModal';
 import { TemplateSelectorModal } from '../templates/TemplateSelectorModal';
 import { SaveRoutineAsTemplateModal } from '../templates/SaveRoutineAsTemplateModal';
+import { CycleEditorModal } from '../cycles/CycleEditorModal';
 
 interface RoutineEditorModalProps {
   student: Student;
@@ -82,7 +87,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
   onClose,
   onSaved
 }) => {
-  const { exerciseCatalog: exercises, saveRoutine, sessions, workoutTemplates, syncStatus } = useApp();
+  const { exerciseCatalog: exercises, saveRoutine, sessions, workoutTemplates, syncStatus, routines, trainingCycles, saveTrainingCycle } = useApp();
 
   // Initial normalized routine state
   const initialNormalized = useMemo(() => {
@@ -153,6 +158,25 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveStatusText, setSaveStatusText] = useState<'saved' | 'saving' | 'offline'>('saved');
+
+  // Guided workflow: identification -> workout construction -> periodization.
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
+  const [cycleMode, setCycleMode] = useState<'none' | 'existing' | 'new'>('none');
+  const [selectedCycleId, setSelectedCycleId] = useState<string>('');
+  const [selectedBlockId, setSelectedBlockId] = useState<string>('');
+  const [cycleDraft, setCycleDraft] = useState<TrainingCycle | null>(null);
+  const [showIntegratedCycleEditor, setShowIntegratedCycleEditor] = useState(false);
+  const lastSavedRoutineSignatureRef = useRef<string | null>(null);
+
+  const studentCycles = useMemo(
+    () => (trainingCycles || []).filter(cycle => cycle.studentId === student.id),
+    [trainingCycles, student.id]
+  );
+
+  const selectedCycle = useMemo(
+    () => studentCycles.find(cycle => cycle.id === selectedCycleId) || null,
+    [studentCycles, selectedCycleId]
+  );
 
   // Active Workout Object
   const currentWorkout = useMemo(() => {
@@ -695,12 +719,26 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
     if (workouts.length === 0) {
       setValidationError('A rotina deve conter pelo menos 1 treino.');
+      setActiveStep(2);
       return;
     }
 
     const hasAtLeastOneExercise = workouts.some(w => w.exercises.length > 0);
     if (!hasAtLeastOneExercise) {
       setValidationError('Adicione pelo menos 1 exercício em um dos treinos da rotina.');
+      setActiveStep(2);
+      return;
+    }
+
+    if (cycleMode === 'new' && !cycleDraft) {
+      setValidationError('Configure o ciclo de treinamento antes de salvar.');
+      setActiveStep(3);
+      return;
+    }
+
+    if (cycleMode === 'existing' && (!selectedCycleId || !selectedBlockId || !selectedCycle)) {
+      setValidationError('Selecione um ciclo e um bloco para vincular esta rotina.');
+      setActiveStep(3);
       return;
     }
 
@@ -738,7 +776,74 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         updatedAt: new Date().toISOString()
       };
 
-      await saveRoutine(routineToSave);
+      const routineSignature = JSON.stringify({
+        title: routineToSave.title,
+        objective: routineToSave.objective,
+        notes: routineToSave.notes,
+        status: routineToSave.status,
+        workouts: routineToSave.workouts
+      });
+
+      // Save the routine first so every cycle block can safely reference a persisted routine.
+      // If cycle persistence fails, a retry will not create another routine version.
+      if (lastSavedRoutineSignatureRef.current !== routineSignature) {
+        await saveRoutine(routineToSave);
+        lastSavedRoutineSignatureRef.current = routineSignature;
+      }
+
+      let cycleToPersist: TrainingCycle | null = null;
+
+      if (cycleMode === 'new') {
+        cycleToPersist = cycleDraft ? {
+          ...cycleDraft,
+          studentId: student.id,
+          blocks: cycleDraft.blocks.map(block => ({
+            ...block,
+            routineTitleSnapshot: block.routineId === routineToSave.id
+              ? routineToSave.title
+              : block.routineTitleSnapshot
+          })),
+          updatedAt: new Date().toISOString()
+        } : null;
+      } else if (cycleMode === 'existing') {
+        if (cycleDraft) {
+          cycleToPersist = { ...cycleDraft, updatedAt: new Date().toISOString() };
+        } else {
+          const targetCycle = selectedCycle;
+          const targetBlock = targetCycle?.blocks.find(block => block.id === selectedBlockId);
+          if (!targetCycle || !targetBlock) {
+            throw new Error('Ciclo ou bloco selecionado não encontrado.');
+          }
+
+          const routineChanged = targetBlock.routineId && targetBlock.routineId !== routineToSave.id;
+          cycleToPersist = {
+            ...targetCycle,
+            blocks: targetCycle.blocks.map(block => block.id !== selectedBlockId ? block : ({
+              ...block,
+              routineId: routineToSave.id,
+              routineTitleSnapshot: routineToSave.title,
+              routineHistory: routineChanged ? [
+                ...(block.routineHistory || []),
+                {
+                  id: generateId('bch'),
+                  date: new Date().toISOString(),
+                  previousRoutineId: block.routineId,
+                  previousRoutineTitle: block.routineTitleSnapshot,
+                  newRoutineId: routineToSave.id,
+                  newRoutineTitle: routineToSave.title,
+                  note: 'Vinculada pelo editor guiado de rotinas.'
+                }
+              ] : (block.routineHistory || [])
+            })),
+            updatedAt: new Date().toISOString()
+          };
+        }
+      }
+
+      if (cycleToPersist) {
+        await saveTrainingCycle(cycleToPersist);
+      }
+
       setSaveStatusText('saved');
       onSaved(routineToSave);
       onClose();
@@ -752,6 +857,12 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
   };
 
   const totalExercisesInRoutine = workouts.reduce((sum, w) => sum + w.exercises.length, 0);
+
+  const cycleRoutines = useMemo(() => {
+    const savedStudentRoutines = (routines || []).filter(routine => routine.studentId === student.id);
+    const merged = [...savedStudentRoutines.filter(routine => routine.id !== currentRoutineForTemplate.id), currentRoutineForTemplate];
+    return merged;
+  }, [routines, student.id, currentRoutineForTemplate]);
 
   // Current routine object for template saving
   const currentRoutineForTemplate: WorkoutRoutine = useMemo(() => ({
@@ -911,6 +1022,256 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         {/* ========================================================
             3-COLUMN WORKSPACE (TABLET LANDSCAPE & DESKTOP)
            ======================================================== */}
+        {/* Guided workflow progress */}
+        <div className="px-4 sm:px-6 py-3 border-b border-[#E5E7EB] bg-[#F8F9FA] shrink-0">
+          <div className="max-w-5xl mx-auto flex items-center gap-2 sm:gap-4">
+            {[
+              { id: 1 as const, title: 'Identificação', detail: 'Dados da rotina' },
+              { id: 2 as const, title: 'Montagem', detail: 'Treinos e exercícios' },
+              { id: 3 as const, title: 'Periodização', detail: 'Ciclos e blocos' }
+            ].map((step, index) => (
+              <React.Fragment key={step.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveStep(step.id)}
+                  className="flex items-center gap-2 min-w-0 text-left"
+                >
+                  <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 border transition-colors ${
+                    activeStep === step.id
+                      ? 'bg-[#1F2937] text-white border-[#1F2937]'
+                      : activeStep > step.id
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-white text-[#6B7280] border-[#D1D5DB]'
+                  }`}>
+                    {activeStep > step.id ? <CheckCircle2 className="w-4 h-4" /> : step.id}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`block text-[11px] sm:text-xs font-bold truncate ${activeStep === step.id ? 'text-[#111827]' : 'text-[#6B7280]'}`}>{step.title}</span>
+                    <span className="hidden sm:block text-[10px] text-[#9CA3AF] truncate">{step.detail}</span>
+                  </span>
+                </button>
+                {index < 2 && <div className={`h-px flex-1 min-w-3 ${activeStep > step.id ? 'bg-emerald-300' : 'bg-[#D1D5DB]'}`} />}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        {/* STEP 1 — ROUTINE IDENTIFICATION */}
+        {activeStep === 1 && (
+          <div className="flex-1 overflow-y-auto bg-[#F8F9FA] p-4 sm:p-7">
+            <div className="max-w-3xl mx-auto space-y-5">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#6B7280]">Etapa 01 · Configuração</span>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#111827] mt-1">Identifique a rotina</h3>
+                <p className="text-sm text-[#6B7280] mt-1">Defina o objetivo e as informações que orientarão a prescrição.</p>
+              </div>
+
+              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm">
+                <div className="flex items-center gap-3 pb-4 border-b border-[#F3F4F6]">
+                  <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] text-[#374151] flex items-center justify-center"><Target className="w-5 h-5" /></div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#9CA3AF]">Aluno</p>
+                    <p className="text-sm font-bold text-[#1F2937] truncate">{student.name}</p>
+                  </div>
+                  <div className="ml-auto text-right">
+                    <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider">Status</p>
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#4B5563] mt-1">
+                      <input type="checkbox" checked={!isArchived} onChange={e => setIsArchived(!e.target.checked)} className="rounded border-[#D1D5DB] text-[#1F2937] focus:ring-[#9CA3AF]" />
+                      {isArchived ? 'Arquivada' : 'Ativa'}
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#374151]">Nome da rotina *</label>
+                  <input
+                    autoFocus
+                    type="text"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                    placeholder="Ex.: Hipertrofia · 4 dias"
+                    className="w-full px-4 py-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#9CA3AF]/40 focus:border-[#6B7280]"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#374151]">Objetivo principal</label>
+                  <input
+                    type="text"
+                    list="guided-objective-presets"
+                    value={objective}
+                    onChange={e => setObjective(e.target.value)}
+                    placeholder="Selecione ou escreva o objetivo"
+                    className="w-full px-4 py-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#9CA3AF]/40 focus:border-[#6B7280]"
+                  />
+                  <datalist id="guided-objective-presets">
+                    {OBJECTIVE_PRESETS.map(preset => <option key={preset} value={preset} />)}
+                  </datalist>
+                  <div className="flex flex-wrap gap-2">
+                    {OBJECTIVE_PRESETS.slice(0, 5).map(preset => (
+                      <button key={preset} type="button" onClick={() => setObjective(preset)} className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold transition-colors ${objective === preset ? 'bg-[#1F2937] text-white border-[#1F2937]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:border-[#9CA3AF]'}`}>
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#374151]">Orientações gerais (opcional)</label>
+                  <textarea
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    rows={4}
+                    placeholder="Restrições, prioridades, observações para a prescrição..."
+                    className="w-full px-4 py-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#9CA3AF]/40 focus:border-[#6B7280] resize-y"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 flex items-start gap-3">
+                <Info className="w-4 h-4 text-[#6B7280] mt-0.5 shrink-0" />
+                <p className="text-xs text-[#6B7280] leading-relaxed">Você poderá voltar a esta etapa para alterar o nome, objetivo e orientações antes de salvar.</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3 — INTEGRATED TRAINING CYCLE */}
+        {activeStep === 3 && (
+          <div className="flex-1 overflow-y-auto bg-[#F8F9FA] p-4 sm:p-7">
+            <div className="max-w-4xl mx-auto space-y-5">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#6B7280]">Etapa 03 · Periodização</span>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#111827] mt-1">Conecte a rotina ao planejamento</h3>
+                <p className="text-sm text-[#6B7280] mt-1">Vincule esta prescrição a um ciclo existente ou configure um novo ciclo sem sair do fluxo.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  { value: 'none' as const, title: 'Sem ciclo agora', description: 'Salvar apenas a rotina' },
+                  { value: 'existing' as const, title: 'Ciclo existente', description: 'Associar a um bloco planejado' },
+                  { value: 'new' as const, title: 'Novo ciclo', description: 'Criar a periodização agora' }
+                ].map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => {
+                      setCycleMode(option.value);
+                      setCycleDraft(null);
+                      setValidationError(null);
+                      if (option.value === 'existing' && studentCycles.length > 0) {
+                        const preferred = studentCycles.find(c => c.status === 'current' || c.status === 'planned') || studentCycles[0];
+                        setSelectedCycleId(preferred.id);
+                        setSelectedBlockId(preferred.blocks[0]?.id || '');
+                      }
+                    }}
+                    className={`text-left p-4 rounded-2xl border transition-all ${cycleMode === option.value ? 'bg-white border-[#374151] ring-2 ring-[#374151]/10 shadow-sm' : 'bg-white border-[#E5E7EB] hover:border-[#9CA3AF]'}`}
+                  >
+                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center mb-3 ${cycleMode === option.value ? 'bg-[#1F2937] text-white' : 'bg-[#F3F4F6] text-[#6B7280]'}`}>
+                      {option.value === 'none' ? <X className="w-4 h-4" /> : option.value === 'existing' ? <Layers className="w-4 h-4" /> : <CalendarDays className="w-4 h-4" />}
+                    </span>
+                    <span className="block text-sm font-bold text-[#1F2937]">{option.title}</span>
+                    <span className="block text-xs text-[#6B7280] mt-1">{option.description}</span>
+                  </button>
+                ))}
+              </div>
+
+              {cycleMode === 'existing' && (
+                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-4">
+                  {studentCycles.length === 0 ? (
+                    <p className="text-sm text-[#6B7280]">Este aluno ainda não possui ciclos cadastrados. Selecione “Novo ciclo” para criar o primeiro.</p>
+                  ) : (
+                    <>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-[#374151]">Ciclo de treinamento</label>
+                        <select
+                          value={selectedCycleId}
+                          onChange={e => {
+                            setSelectedCycleId(e.target.value);
+                            setSelectedBlockId(studentCycles.find(c => c.id === e.target.value)?.blocks[0]?.id || '');
+                            setCycleDraft(null);
+                          }}
+                          className="w-full px-3 py-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#9CA3AF]/40"
+                        >
+                          <option value="">Selecione um ciclo</option>
+                          {studentCycles.map(cycle => (
+                            <option key={cycle.id} value={cycle.id}>{cycle.name} · {cycle.totalWeeks} semanas · {cycle.status === 'current' ? 'Atual' : cycle.status === 'planned' ? 'Planejado' : cycle.status === 'completed' ? 'Concluído' : 'Arquivado'}</option>
+                          ))}
+                        </select>
+                      </div>
+                      {selectedCycle && (
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold text-[#374151]">Bloco que receberá esta rotina</label>
+                          <select
+                            value={selectedBlockId}
+                            onChange={e => { setSelectedBlockId(e.target.value); setCycleDraft(null); }}
+                            className="w-full px-3 py-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#9CA3AF]/40"
+                          >
+                            <option value="">Selecione um bloco</option>
+                            {selectedCycle.blocks.map(block => (
+                              <option key={block.id} value={block.id}>{block.order}. {block.name} · {block.durationWeeks} sem.</option>
+                            ))}
+                          </select>
+                          {selectedCycle.blocks.find(block => block.id === selectedBlockId)?.routineId && selectedCycle.blocks.find(block => block.id === selectedBlockId)?.routineId !== currentRoutineForTemplate.id && (
+                            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Este bloco já possui outra rotina associada. Ao salvar, o vínculo será atualizado e o histórico da alteração será preservado.</p>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {cycleMode === 'new' && (
+                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3">
+                  {cycleDraft ? (
+                    <>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold text-[#1F2937]">{cycleDraft.name}</p>
+                          <p className="text-xs text-[#6B7280] mt-1">{cycleDraft.totalWeeks} semanas · {cycleDraft.blocks.length} blocos · início {cycleDraft.startDate}</p>
+                        </div>
+                        <badge className="text-[10px] px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Configurado</badge>
+                      </div>
+                      <div className="space-y-2">
+                        {cycleDraft.blocks.map((block, index) => (
+                          <div key={block.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] px-3 py-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-[#1F2937]">{index + 1}. {block.name}</p>
+                              <p className="text-[10px] text-[#6B7280]">{block.durationWeeks} semanas · {block.routineId === currentRoutineForTemplate.id ? 'Esta rotina vinculada' : block.routineTitleSnapshot || 'Sem rotina vinculada'}</p>
+                            </div>
+                            <span className="text-[10px] text-[#6B7280] whitespace-nowrap">{block.startDate} – {block.endDate}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <p className="text-sm font-semibold text-[#1F2937]">Configure a periodização desta rotina.</p>
+                      <p className="text-xs text-[#6B7280] mt-1">O editor de ciclos será aberto dentro deste processo e retornará para esta etapa.</p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowIntegratedCycleEditor(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs font-bold transition-colors"
+                  >
+                    <CalendarDays className="w-4 h-4" />
+                    {cycleDraft ? 'Editar configuração do ciclo' : 'Configurar novo ciclo'}
+                  </button>
+                </div>
+              )}
+
+              {validationError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />{validationError}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeStep === 2 && (
         <div className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
           
           {/* ========================================================
@@ -927,50 +1288,6 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
                   <span className="text-[11px] leading-tight">{validationError}</span>
                 </div>
               )}
-
-              {/* Routine Meta Information */}
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#4B5563] flex items-center gap-1">
-                    <Target className="w-3 h-3 text-[#374151]" />
-                    <span>Objetivo</span>
-                  </span>
-                  
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold text-[#4B5563] hover:text-white">
-                    <input
-                      type="checkbox"
-                      checked={isArchived}
-                      onChange={e => setIsArchived(e.target.checked)}
-                      className="rounded border-[#E5E7EB] bg-white text-[#374151] focus:ring-0 text-[10px]"
-                    />
-                    <span className={isArchived ? 'text-amber-400 font-bold' : ''}>
-                      {isArchived ? 'Arquivada' : 'Ativa'}
-                    </span>
-                  </label>
-                </div>
-
-                <input
-                  type="text"
-                  value={title}
-                  onChange={e => setTitle(e.target.value)}
-                  placeholder="Nome da Rotina (ex: Hipertrofia ABC)"
-                  className="w-full bg-white border border-[#E5E7EB] focus:border-[#374151] rounded-xl px-2.5 py-1.5 text-xs text-[#1F2937] font-bold placeholder-[#9CA3AF] focus:outline-none"
-                />
-
-                <input
-                  type="text"
-                  value={objective}
-                  onChange={e => setObjective(e.target.value)}
-                  list="objective-presets-desktop"
-                  placeholder="Objetivo principal..."
-                  className="w-full bg-white border border-[#E5E7EB] focus:border-[#374151] rounded-xl px-2.5 py-1.5 text-[11px] text-[#1F2937] font-bold placeholder-[#9CA3AF] focus:outline-none"
-                />
-                <datalist id="objective-presets-desktop">
-                  {OBJECTIVE_PRESETS.map(obj => (
-                    <option key={obj} value={obj} />
-                  ))}
-                </datalist>
-              </div>
 
               {/* Workouts Navigation Column (A, B, C, D) */}
               <div className="space-y-2">
@@ -1521,44 +1838,63 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
 
         </div>
 
-        {/* ========================================================
-            BOTTOM FOOTER / PERSISTENCE & ACTIONS
-           ======================================================== */}
-        <div className="p-3 sm:p-4 border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="text-xs text-[#4B5563] flex items-center gap-2">
-            <span>
-              Total: <strong className="text-white">{workouts.length} treinos</strong> ({workouts.map(w => w.letter).join(' • ')})
-            </span>
-            <span className="text-[#4B5563]">•</span>
-            <span>
-              <strong className="text-white">{totalExercisesInRoutine} exercícios</strong>
-            </span>
+        </div>
+        )}
+
+        {/* GUIDED NAVIGATION FOOTER */}
+        <div className="p-3 sm:p-4 border-t border-[#E5E7EB] bg-white flex items-center justify-between gap-3 shrink-0">
+          <div className="hidden sm:block min-w-0">
+            <p className="text-xs font-semibold text-[#1F2937]">
+              {activeStep === 1 ? 'Etapa 1 de 3 · Identificação' : activeStep === 2 ? 'Etapa 2 de 3 · Montagem dos treinos' : 'Etapa 3 de 3 · Periodização'}
+            </p>
+            <p className="text-[10px] text-[#6B7280] mt-0.5">{workouts.length} treinos · {totalExercisesInRoutine} exercícios</p>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-2xl border border-[#E5E7EB] text-xs font-bold text-[#4B5563] hover:text-white transition-colors"
+              onClick={() => activeStep === 1 ? onClose() : setActiveStep((activeStep - 1) as 1 | 2 | 3)}
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-[#D1D5DB] text-xs font-bold text-[#4B5563] hover:bg-[#F9FAFB] transition-colors"
             >
-              Cancelar
+              {activeStep === 1 ? 'Cancelar' : 'Voltar'}
             </button>
 
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSaveAll}
-              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-2xl bg-[#374151] hover:bg-[#1F2937] text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-xs disabled:opacity-80 flex items-center justify-center gap-2"
-            >
-              {isSaving ? (
-                <span>Salvando...</span>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Salvar Rotina Completa</span>
-                </>
-              )}
-            </button>
+            {activeStep < 3 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setValidationError(null);
+                  if (activeStep === 1 && !title.trim()) {
+                    setValidationError('Informe o nome da rotina para continuar.');
+                    return;
+                  }
+                  if (activeStep === 2) {
+                    if (workouts.length === 0) {
+                      setValidationError('Adicione pelo menos um treino.');
+                      return;
+                    }
+                    if (!workouts.some(workout => workout.exercises.length > 0)) {
+                      setValidationError('Adicione pelo menos um exercício antes de continuar.');
+                      return;
+                    }
+                  }
+                  setActiveStep((activeStep + 1) as 2 | 3);
+                }}
+                className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                Continuar <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={handleSaveAll}
+                className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1F2937] hover:bg-[#374151] text-white text-xs font-black uppercase tracking-wide transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              >
+                {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                {isSaving ? 'Salvando...' : 'Salvar rotina e planejamento'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -1635,6 +1971,20 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         <SaveRoutineAsTemplateModal
           routine={currentRoutineForTemplate}
           onClose={() => setShowSaveTemplateModal(false)}
+        />
+      )}
+
+      {/* Integrated cycle editor: the cycle is staged here and persisted with the routine. */}
+      {showIntegratedCycleEditor && (
+        <CycleEditorModal
+          student={student}
+          routines={cycleRoutines}
+          existingCycle={cycleDraft || (cycleMode === 'existing' ? selectedCycle : null)}
+          onClose={() => setShowIntegratedCycleEditor(false)}
+          onSave={async cycle => {
+            setCycleDraft(cycle);
+            if (cycleMode === 'none') setCycleMode('new');
+          }}
         />
       )}
 
