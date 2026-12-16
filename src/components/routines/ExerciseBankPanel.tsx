@@ -174,11 +174,11 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
 
   return (
     <div className={`flex flex-col h-full bg-white text-[#1F2937] select-none ${
-      isDrawer ? 'w-full max-w-md' : 'w-full'
+      'w-full'
     }`}>
       
       {/* PANEL HEADER */}
-      <div className="p-3.5 sm:p-4 border-b border-[#E5E7EB] bg-[#141418] shrink-0 space-y-3">
+      <div className="p-3.5 sm:p-4 border-b border-[#E5E7EB] bg-[#F8F9FA] shrink-0 space-y-3">
         
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -202,7 +202,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
               <button
                 type="button"
                 onClick={onCancelReplace}
-                className="px-2.5 py-1 rounded-lg bg-[#27272A] hover:bg-[#3F3F46] text-xs font-bold text-[#4B5563] hover:text-[#1F2937] transition-colors"
+                className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F3F4F6] border border-[#E5E7EB] text-xs font-bold text-[#4B5563] hover:text-[#1F2937] transition-colors"
               >
                 Cancelar
               </button>
@@ -212,7 +212,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-xl bg-[#27272A]/70 hover:bg-[#27272A] text-[#4B5563] hover:text-[#1F2937] transition-colors"
+                className="p-1.5 rounded-xl bg-[#27272A]/70 hover:bg-[#E5E7EB] text-[#4B5563] hover:text-[#1F2937] transition-colors"
                 title="Fechar banco lateral"
               >
                 <X className="w-4 h-4" />
@@ -229,7 +229,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Buscar exercício, grupo ou equipamento..."
-            className="w-full bg-[#050505] border border-[#E5E7EB] focus:border-[#374151] rounded-xl pl-9 pr-8 py-2 text-xs font-bold text-[#1F2937] placeholder-[#71717A] focus:outline-none transition-colors"
+            className="w-full bg-white border border-[#D1D5DB] focus:border-[#6B7280] rounded-xl pl-9 pr-8 py-2 text-xs font-bold text-[#1F2937] placeholder-[#71717A] focus:outline-none transition-colors"
           />
           {searchQuery && (
             <button
@@ -243,7 +243,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
         </div>
 
         {/* CATEGORY TABS (TODOS, RECENTES, FAVORITOS) */}
-        <div className="grid grid-cols-3 gap-1 bg-[#050505] p-1 rounded-xl border border-[#E5E7EB]">
+        <div className="grid grid-cols-3 gap-1 bg-[#F3F4F6] p-1 rounded-xl border border-[#E5E7EB]">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
@@ -269,7 +269,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
             <Clock className="w-3 h-3 text-amber-400" />
             <span>Recentes</span>
             {recentsList.length > 0 && (
-              <span className="text-[9px] font-mono-nums px-1 rounded bg-[#27272A] text-[#4B5563]">
+              <span className="text-[9px] font-mono-nums px-1 rounded bg-[#E5E7EB] text-[#4B5563]">
                 {recentsList.length}
               </span>
             )}
@@ -287,7 +287,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
             <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
             <span>Favoritos</span>
             {favoritesList.length > 0 && (
-              <span className="text-[9px] font-mono-nums px-1 rounded bg-[#27272A] text-[#4B5563]">
+              <span className="text-[9px] font-mono-nums px-1 rounded bg-[#E5E7EB] text-[#4B5563]">
                 {favoritesList.length}
               </span>
             )}
@@ -348,8 +348,8 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
                 onClick={() => handleAdd(ex)}
                 className={`w-full p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer group select-none ${
                   isJustAdded
-                    ? 'bg-emerald-950/40 border-emerald-500/60 shadow-md shadow-emerald-900/20'
-                    : 'bg-[#141418] hover:bg-[#18181C] border-[#E5E7EB] hover:border-[#D1D5DB]'
+                    ? 'bg-emerald-50 border-emerald-300 shadow-sm'
+                    : 'bg-white hover:bg-[#F8FAFC] border-[#E5E7EB] hover:border-[#9CA3AF]'
                 }`}
               >
                 {/* Exercise Info */}
@@ -383,7 +383,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
                   {history.hasHistory && lastExecutionSummary && (
                     <div className="flex items-center gap-1.5 mt-1.5 pt-1 border-t border-[#E5E7EB]/70 text-[9px] font-mono-nums">
                       <span className="text-[#4B5563]">Última execução:</span>
-                      <span className="font-bold text-[#1F2937] bg-[#0A0A0C] px-1.5 py-0.2 rounded border border-[#E5E7EB]">
+                      <span className="font-bold text-[#1F2937] bg-[#F8F9FA] px-1.5 py-0.2 rounded border border-[#E5E7EB]">
                         {lastExecutionSummary}
                       </span>
                       {history.lastExecution?.date && (
@@ -417,8 +417,8 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
                       }}
                       className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
                         isJustAdded
-                          ? 'bg-emerald-500 text-[#1F2937] scale-110 shadow-md shadow-emerald-500/30'
-                          : 'bg-[#F8F9FA] group-hover:bg-[#374151] text-[#4B5563] group-hover:text-[#1F2937] border border-[#E5E7EB]'
+                          ? 'bg-emerald-500 text-emerald-950 scale-110 shadow-md shadow-emerald-500/30'
+                          : 'bg-[#F8F9FA] group-hover:bg-[#374151] text-[#4B5563] group-hover:text-white border border-[#E5E7EB]'
                       }`}
                       title="Adicionar ao treino atual"
                     >
@@ -438,7 +438,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
           <div className="flex justify-center p-4">
             <button
               onClick={() => setVisibleCount(prev => prev + 50)}
-              className="px-4 py-2 bg-[#27272A] hover:bg-[#374151] rounded-lg text-sm text-gray-300 font-medium transition-colors"
+              className="px-4 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] rounded-lg text-sm text-[#374151] font-medium transition-colors"
             >
               Carregar mais exercícios
             </button>
@@ -447,7 +447,7 @@ export const ExerciseBankPanel: React.FC<ExerciseBankPanelProps> = ({
       </div>
 
       {/* PANEL FOOTER */}
-      <div className="p-3 border-t border-[#E5E7EB] bg-[#141418] shrink-0 text-center">
+      <div className="p-3 border-t border-[#E5E7EB] bg-[#F8F9FA] shrink-0 text-center">
         <span className="text-[10px] text-[#4B5563] font-medium">
           {filteredExercises.length} {filteredExercises.length === 1 ? 'exercício disponível' : 'exercícios disponíveis'}
         </span>

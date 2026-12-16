@@ -218,7 +218,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
               <span className="text-[10px] font-black uppercase tracking-wider text-[#374151] bg-[#F3F4F6] px-2.5 py-0.5 rounded-full border border-[#374151]/20">
                 Periodização TFIVE PRO
               </span>
-              <span className="text-[10px] font-bold text-[#4B5563] uppercase">
+              <span className="text-[10px] font-bold text-zinc-300 uppercase">
                 Aluno: {student.name}
               </span>
             </div>
@@ -228,7 +228,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#4B5563] hover:text-white transition-all shrink-0"
+            className="p-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-zinc-300 hover:text-white transition-all shrink-0"
             title="Fechar"
           >
             <X className="w-4 h-4" />
@@ -246,13 +246,13 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
           {/* SECTION 1: DADOS DO CICLO */}
           <div className="space-y-4 bg-[#18181B] p-4 rounded-2xl border border-[#27272A]">
             <h3 className="text-xs font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 text-[#374151]" />
+              <Calendar className="w-3.5 h-3.5 text-zinc-300" />
               <span>1. Configuração Geral do Ciclo</span>
             </h3>
 
             {/* Nome do Ciclo */}
             <div>
-              <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+              <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                 Nome do Ciclo *
               </label>
               <input
@@ -273,7 +273,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                       setName(preset);
                       setObjective(preset);
                     }}
-                    className="px-2 py-0.5 rounded-lg bg-[#121212] hover:bg-[#27272A] text-[10px] text-[#4B5563] hover:text-white border border-[#27272A] transition-all"
+                    className="px-2 py-0.5 rounded-lg bg-[#121212] hover:bg-[#27272A] text-[10px] text-zinc-300 hover:text-white border border-[#27272A] transition-all"
                   >
                     {preset}
                   </button>
@@ -284,7 +284,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
             {/* Objective & Status Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                   Objetivo Principal
                 </label>
                 <select
@@ -300,7 +300,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                   Status do Ciclo
                 </label>
                 <select
@@ -319,7 +319,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
             {/* Start Date, Total Duration, Reavaliação */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div>
-                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                   Data de Início *
                 </label>
                 <input
@@ -332,7 +332,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                   Duração Total (Semanas)
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -344,12 +344,12 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                     onChange={(e) => setTotalWeeks(Math.max(1, parseInt(e.target.value) || 1))}
                     className="w-full px-3 py-2 rounded-xl bg-[#121212] border border-[#27272A] text-white text-xs font-bold focus:outline-none focus:border-[#374151]"
                   />
-                  <span className="text-xs text-[#4B5563] shrink-0">sem</span>
+                  <span className="text-xs text-zinc-300 shrink-0">sem</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+                <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
                   Data Reavaliação
                 </label>
                 <input
@@ -363,7 +363,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
 
             {/* Quick Weeks Presets */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] text-[#4B5563] mr-1">Atalhos:</span>
+              <span className="text-[10px] text-zinc-300 mr-1">Atalhos:</span>
               {DURATION_PRESETS.map(w => (
                 <button
                   type="button"
@@ -372,7 +372,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                   className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase transition-all ${
                     totalWeeks === w
                       ? 'bg-[#374151] text-white shadow-sm'
-                      : 'bg-[#121212] text-[#4B5563] hover:text-white border border-[#27272A]'
+                      : 'bg-[#121212] text-zinc-300 hover:text-white border border-[#27272A]'
                   }`}
                 >
                   {w} sem
@@ -386,10 +386,10 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
-                  <Layers className="w-3.5 h-3.5 text-[#374151]" />
+                  <Layers className="w-3.5 h-3.5 text-zinc-300" />
                   <span>2. Blocos de Treinamento ({blocks.length})</span>
                 </h3>
-                <p className="text-[11px] text-[#4B5563] mt-0.5">
+                <p className="text-[11px] text-zinc-300 mt-0.5">
                   Cada bloco dura um número de semanas e associa uma rotina de treino existente
                 </p>
               </div>
@@ -413,7 +413,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] flex items-center justify-center text-xs font-black">
+                      <span className="w-6 h-6 rounded-lg bg-[#F3F4F6] text-zinc-300 border border-[#E5E7EB] flex items-center justify-center text-xs font-black">
                         {index + 1}
                       </span>
                       <input
@@ -427,7 +427,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
 
                     <div className="flex items-center gap-2">
                       {/* Dates calculated automatically */}
-                      <span className="text-[11px] text-zinc-400 font-medium">
+                      <span className="text-[11px] text-zinc-300 font-medium">
                         {formatDateBr(block.startDate)} até {formatDateBr(block.endDate)}
                       </span>
 
@@ -435,7 +435,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemoveBlock(block.id)}
-                          className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                          className="p-1.5 rounded-lg text-zinc-300 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
                           title="Remover bloco"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -447,7 +447,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     {/* Duration in weeks */}
                     <div>
-                      <label className="block text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1">
+                      <label className="block text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1">
                         Duração do Bloco
                       </label>
                       <div className="flex items-center gap-1.5">
@@ -459,7 +459,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                           onChange={(e) => handleUpdateBlock(block.id, 'durationWeeks', Math.max(1, parseInt(e.target.value) || 1))}
                           className="w-20 px-2.5 py-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-white text-xs font-bold text-center focus:outline-none focus:border-[#374151]"
                         />
-                        <span className="text-xs text-[#4B5563]">semanas</span>
+                        <span className="text-xs text-zinc-300">semanas</span>
                         <div className="flex items-center gap-1 ml-2">
                           {[2, 4, 6].map(w => (
                             <button
@@ -469,7 +469,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
                               className={`px-1.5 py-0.5 rounded text-[10px] ${
                                 block.durationWeeks === w 
                                   ? 'bg-[#374151] text-white' 
-                                  : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                                  : 'bg-zinc-800 text-zinc-300 hover:text-white'
                               }`}
                             >
                               {w}s
@@ -481,7 +481,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
 
                     {/* Associated Routine */}
                     <div>
-                      <label className="block text-[10px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1">
+                      <label className="block text-[10px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1">
                         Rotina Associada (A / B / C / D)
                       </label>
                       <select
@@ -533,7 +533,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
 
           {/* Notes */}
           <div>
-            <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-[#4B5563] mb-1.5">
+            <label className="block text-[11px] font-bold font-display uppercase tracking-wider text-zinc-300 mb-1.5">
               Observações do Planejamento (Opcional)
             </label>
             <textarea
@@ -541,7 +541,7 @@ export const CycleEditorModal: React.FC<CycleEditorModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex: Foco na transição para força pura na semana 8. Aluno com leve sobrecarga no manguito rotador."
               rows={2}
-              className="w-full px-3.5 py-2 rounded-xl bg-[#18181B] border border-[#27272A] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-[#374151]"
+              className="w-full px-3.5 py-2 rounded-xl bg-[#18181B] border border-[#27272A] text-white text-xs placeholder:text-zinc-400 focus:outline-none focus:border-[#374151]"
             />
           </div>
 
