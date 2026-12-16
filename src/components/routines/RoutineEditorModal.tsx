@@ -1290,7 +1290,13 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
         )}
 
         {activeStep === 2 && (
-        <div className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+          {validationError && (
+            <div className="mx-3 mt-3 sm:mx-5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 flex items-center gap-2 shrink-0">
+              <AlertCircle className="w-4 h-4 shrink-0" />{validationError}
+            </div>
+          )}
+          <div className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
           
           {/* ========================================================
               COLUMN 1: TREINOS (A, B, C, D...) & ROTINA META (250px-280px)
@@ -1854,8 +1860,7 @@ export const RoutineEditorModal: React.FC<RoutineEditorModalProps> = ({
             </div>
           )}
 
-        </div>
-
+          </div>
         </div>
         )}
 
